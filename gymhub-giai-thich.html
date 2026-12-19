@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymHub – Giải thích chi tiết đề tài (nhóm 2 người)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --text:#1f2430; --muted:#5b6475; --border:#e3e6ec;
+  --brand:#e5484d; --brand-soft:#fdecec; --accent:#3b6cf6;
+  --info-bg:#eaf1ff; --info-bd:#3b6cf6; --tip-bg:#e8f7ee; --tip-bd:#1f9d55;
+  --warn-bg:#fff5e6; --warn-bd:#e08a00; --imp-bg:#f3ecff; --imp-bd:#7c4ddb;
+  --code-bg:#f1f3f7; --th-bg:#f4f5f8; --shadow:0 1px 3px rgba(20,30,50,.06),0 4px 16px rgba(20,30,50,.05);
+}
+[data-theme="dark"]{
+  --bg:#0f1218; --panel:#171b23; --text:#e6e8ee; --muted:#9aa3b5; --border:#2a303c;
+  --brand:#ff6b6f; --brand-soft:#3a1f22; --accent:#7aa2ff;
+  --info-bg:#16233d; --info-bd:#5b8cff; --tip-bg:#13291e; --tip-bd:#3cc47c;
+  --warn-bg:#2e2412; --warn-bd:#f0a530; --imp-bg:#241b38; --imp-bd:#a07cf0;
+  --code-bg:#1f2430; --th-bg:#1d222c; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:16px;transition:background .2s,color .2s}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:var(--code-bg);padding:.12em .4em;border-radius:5px}
+a{color:var(--accent)}
+
+/* Topbar */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--border);z-index:50}
+.topbar .logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.topbar .logo span.dot{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px}
+.topbar .spacer{flex:1}
+.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;display:flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+#menuBtn{display:none}
+
+/* Sidebar */
+.sidebar{position:fixed;top:56px;left:0;bottom:0;width:280px;overflow-y:auto;padding:20px 14px;background:var(--panel);border-right:1px solid var(--border);z-index:40}
+.sidebar h4{margin:0 0 10px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.sidebar a{display:block;padding:7px 10px;border-radius:7px;color:var(--muted);text-decoration:none;font-size:14px;line-height:1.4;border-left:3px solid transparent}
+.sidebar a:hover{background:var(--code-bg);color:var(--text)}
+.sidebar a.active{background:var(--brand-soft);color:var(--brand);border-left-color:var(--brand);font-weight:600}
+
+/* Main */
+main{margin-left:280px;padding:84px 32px 80px}
+.content{max-width:850px;margin:0 auto}
+.hero{background:linear-gradient(135deg,var(--brand) 0%,#ff8a5c 100%);color:#fff;border-radius:16px;padding:32px;margin-bottom:28px}
+.hero h1{margin:0 0 6px;font-size:32px;line-height:1.25}
+.hero p{margin:0;opacity:.95}
+.hero .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.hero .tags span{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:99px;font-size:13px}
+section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:26px 28px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 14px;font-size:23px;display:flex;align-items:center;gap:10px}
+h2 .num{background:var(--brand-soft);color:var(--brand);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+h3{font-size:18px;margin:22px 0 10px}
+
+/* Summary */
+.summary{border:2px solid var(--brand);background:var(--brand-soft)}
+.summary ul{margin:0;padding-left:20px}
+.summary li{margin:6px 0}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--th-bg);font-weight:600}
+td.c{text-align:center;font-weight:700}
+
+/* Callouts */
+.callout{border-left:4px solid;border-radius:10px;padding:13px 16px;margin:14px 0;display:flex;gap:12px}
+.callout .ic{font-size:20px;line-height:1.4}
+.callout p{margin:0}
+.callout b.t{display:block;margin-bottom:2px}
+.info{background:var(--info-bg);border-color:var(--info-bd)}
+.tip{background:var(--tip-bg);border-color:var(--tip-bd)}
+.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.imp{background:var(--imp-bg);border-color:var(--imp-bd)}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:12px 0}
+.card{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--bg)}
+.card h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card p,.card ul{margin:0;font-size:14.5px;color:var(--muted)}
+.card ul{padding-left:18px}
+.card.a{border-top:4px solid var(--accent)}
+.card.b{border-top:4px solid var(--tip-bd)}
+.card.r{border-top:4px solid var(--brand)}
+
+/* Steps */
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 10px 42px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:3px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+
+/* Details */
+details{border:1px solid var(--border);border-radius:10px;padding:0 16px;margin:10px 0;background:var(--bg)}
+details summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";transition:transform .2s;color:var(--brand)}
+details[open] summary::before{transform:rotate(90deg)}
+details > div{padding-bottom:14px}
+
+.mermaid{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin:14px 0;text-align:center;overflow-x:auto}
+.badge{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.b4xx{background:var(--warn-bg);color:var(--warn-bd)}
+.get{background:var(--tip-bg);color:var(--tip-bd)}
+.post{background:var(--info-bg);color:var(--info-bd)}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+
+@media (max-width:960px){
+  #menuBtn{display:flex}
+  .sidebar{transform:translateX(-100%);transition:transform .25s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  .sidebar.open{transform:none}
+  main{margin-left:0;padding:76px 14px 60px}
+  section{padding:20px 18px}
+  .hero{padding:24px}
+  .hero h1{font-size:25px}
+}
+@media print{
+  .topbar,.sidebar{display:none}
+  main{margin:0;padding:0}
+  section{break-inside:avoid;box-shadow:none}
+  details{display:block}
+  details > div{display:block!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn" id="menuBtn" aria-label="Mục lục">☰</button>
+  <div class="logo"><span class="dot">💪</span> GymHub</div>
+  <div class="spacer"></div>
+  <button class="btn" id="themeBtn">🌙 <span>Tối</span></button>
+  <button class="btn" onclick="window.print()">🖨️ In / PDF</button>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <h4>Mục lục</h4>
+  <a href="#tom-tat">⚡ Tóm tắt nhanh</a>
+  <a href="#s1">1. Đề tài nói về gì?</a>
+  <a href="#s2">2. Từ vựng dễ nhầm</a>
+  <a href="#s3">3. Ba vai trò</a>
+  <a href="#s4">4. Ba kịch bản sử dụng</a>
+  <a href="#s5">5. Sáu quy tắc nghiệp vụ</a>
+  <a href="#s6">6. QR động 60 giây</a>
+  <a href="#s7">7. Hàng chờ tự động</a>
+  <a href="#s8">8. Vòng đời trạng thái</a>
+  <a href="#s9">9. Sơ đồ lớp Domain</a>
+  <a href="#s10">10. Bốn pattern Ch2</a>
+  <a href="#s11">11. Phạm vi &amp; API</a>
+  <a href="#s12">12. Đáp ứng 3 môn</a>
+  <a href="#s13">13. Chia việc 2 người</a>
+  <a href="#s14">❓ Câu hỏi vấn đáp</a>
+</nav>
+
+<main>
+<div class="content">
+
+<div class="hero">
+  <h1>GymHub – Quản lý phòng tập &amp; đặt lớp thể dục</h1>
+  <p>Giải thích chi tiết đề tài · Bản thu gọn cho nhóm 2 người · Dùng chung cho 3 môn</p>
+  <div class="tags">
+    <span>IN4211 · PTPM Hướng đối tượng</span><span>IN4533 · Back End</span><span>IN4529 · Front End</span><span>GVHD: ThS. Nguyễn Tuấn Kiệt</span>
+  </div>
+</div>
+
+<section class="summary" id="tom-tat">
+  <h2><span class="num">⚡</span>Tóm tắt nhanh</h2>
+  <ul>
+    <li><b>Bài toán:</b> phòng tập có lớp nhóm theo lịch (Yoga, Zumba, Boxing), mỗi lớp giới hạn chỗ. Hội viên mua gói, đặt chỗ, quét QR vào cổng.</li>
+    <li><b>Giới hạn tài nguyên:</b> lớp đầy thì vào hàng chờ, không đặt trùng giờ, phải còn gói mới được đặt.</li>
+    <li><b>Vòng đời trạng thái:</b> Đã đặt → Đã check-in / Đã huỷ / Vắng mặt. Vắng 3 lần trong 30 ngày thì khoá đặt lớp 7 ngày.</li>
+    <li><b>Chức năng đặc thù:</b> QR vào cổng tự đổi mỗi 60 giây, chỉ quét được 1 lần (Redis TTL + <code>GETDEL</code>).</li>
+    <li><b>Nhóm 2 người:</b> 3 vai trò, mô phỏng thanh toán. <b>A</b> làm QR động, <b>B</b> làm hàng chờ + Kafka email.</li>
+  </ul>
+</section>
+
+<section id="s1">
+  <h2><span class="num">1</span>Đề tài này nói về cái gì?</h2>
+  <p>Hình dung một <b>phòng tập ở Cao Lãnh</b> có 2 kiểu tập:</p>
+  <div class="grid">
+    <div class="card a"><h4>🏋️ Tập tự do</h4><p>Hội viên đến giờ nào tập giờ đó với máy móc, tạ. Chỉ cần gói tập còn hạn.</p></div>
+    <div class="card r"><h4>🧘 Lớp nhóm theo lịch</h4><p>Yoga 6h, Zumba 18h, Boxing 19h30… Mỗi lớp có <b>1 HLV</b> và <b>số chỗ giới hạn</b> (ví dụ 15 thảm yoga).</p></div>
+  </div>
+  <p>Hiện nay phòng tập ghi sổ hoặc nhắn Zalo nên hay gặp các vấn đề sau. GymHub giải quyết từng vấn đề:</p>
+  <div class="tbl"><table>
+    <tr><th>Vấn đề ngoài đời</th><th>GymHub giải quyết</th></tr>
+    <tr><td>Lớp hot bị quá đông, người đến sau không có chỗ</td><td>Đặt chỗ trước, hết chỗ thì vào <b>hàng chờ</b></td></tr>
+    <tr><td>Đặt chỗ rồi không đến, người khác mất chỗ</td><td>Đếm số lần <b>vắng mặt</b>, vắng nhiều thì <b>khoá đặt lớp</b></td></tr>
+    <tr><td>Hội viên hết hạn gói vẫn vào tập</td><td>Kiểm tra gói khi <b>check-in</b></td></tr>
+    <tr><td>Cho bạn mượn thẻ, chụp mã gửi nhau</td><td><b>QR động</b>: tự đổi mỗi 60 giây, quét 1 lần là hết hiệu lực</td></tr>
+    <tr><td>Chủ phòng tập không biết lớp nào đông, doanh thu bao nhiêu</td><td>Báo cáo thống kê</td></tr>
+  </table></div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>Từ vựng: phân biệt khái niệm dễ nhầm</h2>
+  <p>Phần thầy hay hỏi khi vấn đáp về <b>sơ đồ lớp</b>. Tên lớp viết bằng tiếng Anh theo yêu cầu của đề.</p>
+  <div class="tbl"><table>
+    <tr><th>Khái niệm</th><th>Tên lớp</th><th>Ví dụ</th><th>Ghi chú</th></tr>
+    <tr><td><b>Loại gói</b> (phòng tập bán)</td><td><code>MembershipPlan</code></td><td>"Gói 1 tháng – 500.000đ – 30 ngày"</td><td>Admin tạo, là "sản phẩm"</td></tr>
+    <tr><td><b>Gói của hội viên</b> (đã mua)</td><td><code>Membership</code></td><td>"An, gói 1 tháng, 01/12 → 31/12, Active"</td><td>1 hội viên có thể mua nhiều lần</td></tr>
+    <tr><td><b>Loại lớp</b></td><td><code>ClassType</code></td><td>"Yoga cơ bản", slug <code>yoga-co-ban</code></td><td>Mô tả chung</td></tr>
+    <tr><td><b>Buổi lớp cụ thể</b></td><td><code>ClassSession</code></td><td>"Yoga cơ bản, 18h–19h ngày 20/12, HLV Bình, 15 chỗ"</td><td>Thứ được đặt chỗ</td></tr>
+    <tr><td><b>Đặt chỗ</b></td><td><code>Booking</code></td><td>"An đặt buổi Yoga 18h ngày 20/12"</td><td>Có vòng đời trạng thái</td></tr>
+    <tr><td><b>Hàng chờ</b></td><td><code>WaitlistEntry</code></td><td>"Chi đứng thứ 1 trong hàng chờ"</td><td>Dùng khi buổi đã đủ chỗ</td></tr>
+    <tr><td><b>Lượt vào cổng</b></td><td><code>CheckIn</code></td><td>"An vào lúc 17h52 ngày 20/12"</td><td>Sinh ra khi quét QR</td></tr>
+  </table></div>
+  <div class="callout tip"><div class="ic">💡</div><p><b class="t">Câu then chốt khi trình bày</b>"<code>ClassType</code> giống khuôn, <code>ClassSession</code> là từng buổi đúc ra từ khuôn đó; <code>MembershipPlan</code> là sản phẩm, <code>Membership</code> là hợp đồng hội viên đã mua."</p></div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>Ba vai trò (rút gọn cho nhóm 2 người)</h2>
+  <div class="grid">
+    <div class="card r"><h4>🛡️ Admin (kiêm lễ tân)</h4><ul><li>Quản lý loại gói, loại lớp, HLV</li><li>Xếp lịch buổi lớp</li><li>Xác nhận đã thu tiền</li><li><b>Quét QR check-in</b> tại quầy</li><li>Xem báo cáo</li></ul></div>
+    <div class="card a"><h4>🏅 Trainer (HLV)</h4><ul><li>Xem lịch dạy của mình</li><li>Xem danh sách học viên từng buổi</li><li>Đánh dấu buổi đã kết thúc</li></ul></div>
+    <div class="card b"><h4>🙋 Member (hội viên)</h4><ul><li>Đăng ký, mua gói</li><li>Xem lịch, đặt/huỷ chỗ</li><li>Vào hàng chờ</li><li>Mở <b>QR vào cổng</b></li><li>Xem lịch sử tập</li></ul></div>
+  </div>
+  <div class="callout info"><div class="ic">ℹ️</div><p><b class="t">Vì sao rút gọn?</b>Bản 3–4 người có Lễ tân riêng và thanh toán online. Với 2 người: gộp Lễ tân vào Admin và <b>mô phỏng thanh toán</b>. Hội viên bấm "Mua gói" thì gói ở trạng thái <code>PendingPayment</code>, Admin bấm "Xác nhận đã thu" thì gói chuyển sang <code>Active</code>. Cách này đúng thực tế phòng tập nhỏ và giảm khối lượng đáng kể.</p></div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>Ba kịch bản để hiểu hệ thống chạy thế nào</h2>
+  <h3>🟢 Kịch bản 1: Ngày bình thường của An</h3>
+  <ol class="steps">
+    <li>An đăng ký tài khoản, chọn <b>gói 1 tháng</b>, chuyển khoản. Admin xác nhận, gói chuyển sang <code>Active</code>.</li>
+    <li>An vào <code>/lop-hoc</code>, lọc "Yoga, thứ 6", mở <code>/lop-hoc/yoga-co-ban</code> và đặt buổi <b>18h ngày 20/12</b> (còn 3/15 chỗ).</li>
+    <li>Hệ thống ghi <code>Booking = Booked</code> và <b>gửi email xác nhận</b> (worker đọc sự kiện từ Kafka).</li>
+    <li>17h50 An đến phòng tập, bấm "QR vào cổng". Màn hình hiện QR kèm <b>đếm ngược 60 giây</b>.</li>
+    <li>Admin quét mã. Hệ thống thấy booking 18h (trong ±15 phút), chuyển sang <code>CheckedIn</code> và mở cổng.</li>
+  </ol>
+  <h3>🟡 Kịch bản 2: Lớp đầy, vào hàng chờ</h3>
+  <ol class="steps">
+    <li>Chi muốn đặt Boxing 19h30 nhưng <b>15/15 chỗ</b> đã đủ. Nút "Đặt chỗ" đổi thành "Vào hàng chờ", Chi đứng thứ 1.</li>
+    <li>15h, Dũng huỷ chỗ (còn hơn 2 tiếng nên huỷ hợp lệ).</li>
+    <li>Hệ thống <b>tự chuyển Chi thành Booked</b> và gửi email <i>"Bạn đã có chỗ lớp Boxing 19h30"</i>.</li>
+  </ol>
+  <h3>🔴 Kịch bản 3: Vi phạm quy tắc (quay trong video demo)</h3>
+  <ol class="steps">
+    <li>Em đặt 3 buổi trong tháng mà không đến buổi nào. Sau buổi thứ 3, hệ thống đánh dấu <code>NoShow</code> và <b>khoá đặt lớp 7 ngày</b>.</li>
+    <li>Em cố đặt tiếp thì nhận lỗi <span class="badge b4xx">403</span> <i>"Tài khoản bị tạm khoá đặt lớp đến 27/12 do vắng mặt 3 lần."</i></li>
+  </ol>
+  <div class="callout warn"><div class="ic">🎬</div><p><b class="t">Yêu cầu video của thầy</b>Video demo phải có <i>"một trường hợp vi phạm quy tắc nghiệp vụ và lỗi trả về"</i>. Kịch bản 3 dùng đúng cho phần này.</p></div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>Sáu quy tắc nghiệp vụ (QT)</h2>
+  <div class="tbl"><table>
+    <tr><th>Mã</th><th>Quy tắc</th><th>Vì sao cần</th><th>Lỗi</th></tr>
+    <tr><td><b>QT1</b></td><td>Chỉ đặt lớp khi có gói <code>Active</code> và ngày tập nằm trong hạn gói</td><td>Không cho tập "chùa"</td><td><span class="badge b4xx">403</span></td></tr>
+    <tr><td><b>QT2</b></td><td>Buổi lớp không vượt sức chứa; đủ chỗ thì chỉ vào hàng chờ</td><td>Phòng có giới hạn thảm/máy</td><td><span class="badge b4xx">409</span></td></tr>
+    <tr><td><b>QT3</b></td><td>Hội viên không đặt 2 buổi trùng giờ; HLV không dạy 2 buổi trùng giờ</td><td>Một người không ở 2 nơi cùng lúc</td><td><span class="badge b4xx">409</span></td></tr>
+    <tr><td><b>QT4</b></td><td>Chỉ huỷ được trước giờ học ≥ 2 tiếng</td><td>Kịp nhường chỗ cho người chờ</td><td><span class="badge b4xx">400</span></td></tr>
+    <tr><td><b>QT5</b></td><td>Vắng 3 lần trong 30 ngày thì khoá đặt lớp 7 ngày</td><td>Chống đặt chỗ "giữ chơi"</td><td><span class="badge b4xx">403</span></td></tr>
+    <tr><td><b>QT6</b></td><td>QR chỉ sống 60 giây, quét 1 lần; check-in lớp trong ±15 phút quanh giờ học</td><td>Chống mượn mã, chụp mã</td><td><span class="badge b4xx">400</span> <span class="badge b4xx">410</span></td></tr>
+  </table></div>
+  <div class="callout imp"><div class="ic">📌</div><p><b class="t">Quy tắc phải nằm trong tầng Domain</b>Theo Clean Architecture (IN4211 Ch3), quy tắc không đặt trong Controller. Ví dụ <code>ClassSession.Book(member, now)</code> tự kiểm sức chứa và ném <code>DomainException</code>; <code>Booking.Cancel(now)</code> tự kiểm điều kiện 2 tiếng. Nhờ vậy viết <b>unit test xUnit không cần database</b>. Đây là điểm thầy chấm phần (5) kiểm thử.</p></div>
+  <details><summary>Ví dụ code C# tầng Domain cho QT2 và QT4</summary><div>
+<pre style="background:var(--code-bg);padding:14px;border-radius:10px;overflow-x:auto;font-size:13px"><code style="background:none;padding:0">public Booking Book(Member member, DateTime now)
+{
+    if (!member.CanBook(now))
+        throw new DomainException("Tài khoản đang bị khoá đặt lớp.");     // QT5
+    if (_bookings.Count(b => b.Status == BookingStatus.Booked) >= Capacity)
+        throw new DomainException("Buổi lớp đã đủ chỗ.");                  // QT2
+    var booking = new Booking(this, member);
+    _bookings.Add(booking);
+    return booking;
+}
+
+public void Cancel(DateTime now)   // trong lớp Booking
+{
+    if (Session.StartsAt - now &lt; TimeSpan.FromHours(2))
+        throw new DomainException("Chỉ được huỷ trước giờ học ít nhất 2 tiếng."); // QT4
+    Status = BookingStatus.Cancelled;
+    AddDomainEvent(new BookingCancelled(Id, Session.Id));                  // Observer
+}</code></pre>
+  </div></details>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>Chức năng đặc thù: QR động 60 giây</h2>
+  <p>Phần "ăn tiền" nhất, nối thẳng với <b>IN4211 Ch5.4 (QR check-in)</b> và <b>Redis của IN4533 BT03</b>.</p>
+  <pre class="mermaid">
+sequenceDiagram
+  participant M as App hội viên
+  participant API as GymHub API
+  participant R as Redis
+  participant A as Admin quét mã
+  M->>API: GET /api/me/entry-qr
+  API->>R: SET qr:token = memberId, TTL 60s
+  API-->>M: token + expiresAt
+  Note over M: Vẽ QR + đếm ngược 60s, hết giờ tự gọi lại
+  A->>API: POST /api/check-ins (token)
+  API->>R: GETDEL qr:token
+  alt Không còn trong Redis
+    API-->>A: 410 Mã đã hết hạn hoặc đã dùng
+  else Còn
+    API->>API: Kiểm gói Active, tìm booking trong ±15 phút
+    API-->>A: 201 Check-in thành công
+  end
+  </pre>
+  <div class="grid">
+    <div class="card a"><h4>🎲 Token ngẫu nhiên</h4><p>32 byte, không đoán được. Không đưa thẳng <code>memberId</code> vào QR vì dễ bị làm giả.</p></div>
+    <div class="card b"><h4>⏱️ TTL 60 giây</h4><p>Hết giờ Redis tự xoá, không cần viết code dọn dẹp.</p></div>
+    <div class="card r"><h4>🔒 GETDEL</h4><p>Đọc và xoá trong một bước. Hai người quét cùng lúc thì chỉ một người thành công, đảm bảo <b>"chỉ dùng 1 lần"</b>.</p></div>
+    <div class="card a"><h4>⚛️ Front End</h4><p><code>useEffect</code> + <code>setInterval</code> đếm ngược và tự lấy mã mới. Đúng bài useEffect IN4529 Ch4.</p></div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">7</span>Hàng chờ tự động: Observer + Kafka</h2>
+  <pre class="mermaid">
+flowchart LR
+  C["Dũng huỷ chỗ"] --> D["Domain phát sự kiện BookingCancelled"]
+  D --> H["Handler: người đầu hàng chờ thành Booked"]
+  D --> K["Kafka topic booking-events"]
+  K --> W["Worker: gửi email cho Chi"]
+  </pre>
+  <div class="grid">
+    <div class="card r"><h4>👀 Observer (IN4211 Ch2)</h4><p><code>Booking</code> không cần biết ai đang "nghe". Muốn thêm "báo cho HLV" thì thêm handler mới, <b>không sửa code cũ</b>. Đây là nguyên lý Open/Closed của SOLID.</p></div>
+    <div class="card a"><h4>📨 Kafka + Worker (IN4533 BT04)</h4><p>Gửi email chậm và có thể lỗi, nên đẩy ra worker chạy riêng. API trả lời ngay, người dùng không phải chờ.</p></div>
+  </div>
+</section>
+
+<section id="s8">
+  <h2><span class="num">8</span>Vòng đời trạng thái</h2>
+  <h3>Booking</h3>
+  <pre class="mermaid">
+stateDiagram-v2
+  [*] --> Booked: đặt chỗ (còn chỗ)
+  [*] --> Waitlisted: đặt chỗ (hết chỗ)
+  Waitlisted --> Booked: có người huỷ
+  Waitlisted --> Cancelled: tự rời hàng chờ
+  Booked --> Cancelled: huỷ trước 2 tiếng
+  Booked --> CheckedIn: quét QR trong ±15 phút
+  Booked --> NoShow: hết buổi chưa check-in
+  CheckedIn --> [*]
+  NoShow --> [*]
+  Cancelled --> [*]
+  </pre>
+  <h3>Membership</h3>
+  <pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> PendingPayment: mua gói
+  PendingPayment --> Active: Admin xác nhận đã thu
+  Active --> Expired: qua ngày kết thúc
+  Expired --> [*]
+  </pre>
+</section>
+
+<section id="s9">
+  <h2><span class="num">9</span>Sơ đồ lớp tầng Domain (bản gọn)</h2>
+  <pre class="mermaid">
+classDiagram
+  class Member {
+    +Guid Id
+    +string FullName
+    +DateTime BookingLockedUntil
+    +CanBook(now) bool
+  }
+  class MembershipPlan {
+    +string Name
+    +int DurationDays
+    +decimal Price
+  }
+  class Membership {
+    +DateOnly StartDate
+    +DateOnly EndDate
+    +MembershipStatus Status
+    +Activate()
+    +IsValidOn(date) bool
+  }
+  class Trainer {
+    +string FullName
+    +string Slug
+  }
+  class ClassType {
+    +string Name
+    +string Slug
+  }
+  class ClassSession {
+    +DateTime StartsAt
+    +DateTime EndsAt
+    +int Capacity
+    +Book(member, now) Booking
+  }
+  class Booking {
+    +BookingStatus Status
+    +Cancel(now)
+    +CheckIn(now)
+    +MarkNoShow()
+  }
+  class CheckIn {
+    +DateTime At
+  }
+  Member "1" --> "*" Membership
+  MembershipPlan "1" --> "*" Membership
+  ClassType "1" --> "*" ClassSession
+  Trainer "1" --> "*" ClassSession
+  ClassSession "1" --> "*" Booking
+  Member "1" --> "*" Booking
+  Member "1" --> "*" CheckIn
+  </pre>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>Bốn pattern của Ch2 đặt ở đâu</h2>
+  <div class="tbl"><table>
+    <tr><th>Pattern</th><th>Đặt ở đâu trong GymHub</th><th>Câu giải thích khi vấn đáp</th></tr>
+    <tr><td><b>🏭 Factory</b></td><td><code>MembershipFactory.Create(plan, startDate)</code> tính ngày hết hạn theo loại gói</td><td>Gom logic tạo đối tượng phức tạp vào một chỗ</td></tr>
+    <tr><td><b>♟️ Strategy</b></td><td><code>IPricingStrategy</code>: giá thường / sinh viên (−20%) / khuyến mãi</td><td>Thêm cách tính giá mới mà không sửa code cũ</td></tr>
+    <tr><td><b>🎁 Decorator</b></td><td>Bọc <code>INotificationSender</code> bằng <code>LoggingNotificationSender</code>, <code>RetryNotificationSender</code></td><td>Thêm chức năng (log, thử lại) mà không sửa lớp gốc</td></tr>
+    <tr><td><b>👀 Observer</b></td><td>Sự kiện <code>BookingCancelled</code> → handler đẩy hàng chờ, handler gửi Kafka</td><td>Bên phát không phụ thuộc bên nghe</td></tr>
+  </table></div>
+</section>
+
+<section id="s11">
+  <h2><span class="num">11</span>Phạm vi đã thu gọn cho 2 người</h2>
+  <div class="callout info"><div class="ic">📄</div><p>Báo cáo nhóm 1–2 người <b>tối đa 10 trang</b> (không tính bìa, mục lục, phụ lục), nên phạm vi vừa đủ như dưới đây.</p></div>
+  <div class="grid">
+    <div class="card b"><h4>✅ Cốt lõi (bắt buộc)</h4><ul><li>Đăng ký, đăng nhập JWT + refresh, 3 vai trò</li><li>CRUD loại gói, loại lớp, HLV, buổi lớp</li><li>Mua gói (mô phỏng thanh toán)</li><li>Đặt, huỷ chỗ với QT1–QT5</li><li>Lịch sử tập</li></ul></div>
+    <div class="card a"><h4>🅰️ Mở rộng 1 – Người A</h4><ul><li><b>QR động 60s + check-in</b></li><li>Redis TTL, <code>GETDEL</code></li><li>Trang QR, trang quét mã</li></ul></div>
+    <div class="card r"><h4>🅱️ Mở rộng 2 – Người B</h4><ul><li><b>Hàng chờ tự động + email</b></li><li>Observer, Kafka, Worker</li></ul></div>
+    <div class="card"><h4>⏳ Để dành</h4><ul><li>Bảo lưu gói</li><li>Báo cáo doanh thu xuất Excel</li><li>Nginx 2 bản API</li></ul></div>
+  </div>
+  <h3>Danh sách API (chỉ GET/POST theo note của thầy)</h3>
+  <div class="tbl"><table>
+    <tr><th>Method</th><th>Endpoint</th><th>Ai dùng</th></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/auth/register</code>, <code>/login</code>, <code>/refresh</code></td><td>Tất cả</td></tr>
+    <tr><td><span class="badge get">GET</span></td><td><code>/api/class-types</code>, <code>/api/class-types/{slug}</code></td><td>Công khai (cache Redis)</td></tr>
+    <tr><td><span class="badge get">GET</span></td><td><code>/api/sessions?from=&amp;to=&amp;type=&amp;trainer=&amp;page=</code></td><td>Công khai</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/sessions/{id}/bookings</code></td><td>Member</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/bookings/{id}/cancel</code></td><td>Member</td></tr>
+    <tr><td><span class="badge get">GET</span></td><td><code>/api/me/bookings</code>, <code>/api/me/memberships</code></td><td>Member</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/memberships</code> (mua gói)</td><td>Member</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/memberships/{id}/confirm-payment</code></td><td>Admin</td></tr>
+    <tr><td><span class="badge get">GET</span></td><td><code>/api/me/entry-qr</code></td><td>Member</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/check-ins</code></td><td>Admin</td></tr>
+    <tr><td><span class="badge post">POST</span></td><td><code>/api/admin/sessions</code>, <code>/api/admin/sessions/{id}/update</code></td><td>Admin</td></tr>
+    <tr><td><span class="badge get">GET</span></td><td><code>/api/admin/reports/attendance</code></td><td>Admin</td></tr>
+  </table></div>
+  <div class="callout tip"><div class="ic">💡</div><p>Thay vì <code>PATCH</code>/<code>DELETE</code>, dùng <code>POST</code> với động từ hành động như <code>/cancel</code>, <code>/update</code>, <code>/confirm-payment</code>. Cách này vừa đúng note "chỉ GET/POST", vừa thể hiện rõ nghiệp vụ.</p></div>
+</section>
+
+<section id="s12">
+  <h2><span class="num">12</span>Đề tài đáp ứng từng môn thế nào</h2>
+  <pre class="mermaid">
+flowchart LR
+  FE["Front End Next.js/React (IN4529)"] --> NG["Nginx :8080"]
+  NG --> A1["API .NET 10 bản 1"]
+  NG --> A2["API .NET 10 bản 2"]
+  A1 --> PG[("PostgreSQL")]
+  A2 --> PG
+  A1 --> RD[("Redis")]
+  A2 --> RD
+  A1 --> KF["Kafka"]
+  A2 --> KF
+  KF --> WK["Worker email"]
+  </pre>
+  <div class="grid">
+    <div class="card r"><h4>📘 IN4211 – PTPM HĐT</h4><ul><li>Sơ đồ lớp Domain, Clean Architecture 4 lớp</li><li>4 pattern Ch2</li><li>EF Core + PostgreSQL</li><li>Argon2id + JWT + Authorization Policy</li><li>QR check-in</li><li>xUnit + Moq, integration test, coverage</li><li>Docker, GitHub Actions</li></ul></div>
+    <div class="card a"><h4>🖥️ IN4533 – Back End</h4><ul><li>Thiết kế CSDL</li><li>SQL báo cáo <code>JOIN</code>, <code>GROUP BY</code> (tỉ lệ lấp đầy lớp)</li><li>Redis cache + token QR</li><li>Rate limit đăng nhập 5 lần/phút</li><li>Kafka + Worker email</li><li>Docker Compose, Nginx</li></ul></div>
+    <div class="card b"><h4>🎨 IN4529 – Front End</h4><ul><li><code>/lop-hoc</code>, <code>/lop-hoc/[slug]</code>, sai slug hiện <b>404</b></li><li><code>Layout</code> + <code>Outlet</code> theo vai trò</li><li><code>react-hook-form</code> + <code>zod</code></li><li>axios interceptor refresh token</li><li>Trang QR đếm ngược</li><li>Admin dùng Ant Design / shadcn</li></ul></div>
+  </div>
+</section>
+
+<section id="s13">
+  <h2><span class="num">13</span>Gợi ý chia việc cho 2 người</h2>
+  <p>Thầy chấm điểm cá nhân bằng cách <b>đối chiếu bảng phân công với lịch sử commit</b> và <b>hỏi đúng phần mỗi người làm</b>. Vì vậy nên <b>chia theo chiều dọc chức năng</b>: mỗi người làm trọn Domain → API → Front End → test. Không chia "A làm backend, B làm frontend".</p>
+  <div class="tbl"><table>
+    <tr><th></th><th>👤 Người A</th><th>👤 Người B</th></tr>
+    <tr><td><b>Nền tảng</b></td><td>Khung Clean Architecture, EF Core, Docker Compose, CI GitHub Actions</td><td>Khung Front End (Next.js/Vite, layout, axios, auth), UI kit</td></tr>
+    <tr><td><b>Xác thực</b></td><td><code>AuthService</code>, <code>AuthController</code> (JWT, refresh, Argon2id, rate limit)</td><td>Trang đăng nhập/đăng ký, interceptor refresh token, bảo vệ route theo vai trò</td></tr>
+    <tr><td><b>Danh mục</b></td><td><code>MembershipPlan</code>, <code>Membership</code>, mua gói + xác nhận thanh toán (BE + FE)</td><td><code>ClassType</code>, <code>Trainer</code>, <code>ClassSession</code>, trang lịch lớp + slug + 404 (BE + FE)</td></tr>
+    <tr><td><b>Nghiệp vụ</b></td><td><code>Booking</code>: đặt, huỷ, QT1–QT4, NoShow + QT5 (BE + FE + test)</td><td>Báo cáo thống kê SQL, Redis cache lịch lớp</td></tr>
+    <tr><td><b>Mở rộng</b></td><td><b>QR động + check-in</b></td><td><b>Hàng chờ + Kafka + Worker email</b></td></tr>
+  </table></div>
+  <div class="callout warn"><div class="ic">⚠️</div><p><b class="t">Commit đều mỗi tuần</b>Đề bài ghi rõ <i>"toàn bộ mã dồn vào một vài commit cuối kỳ thì không được tính điểm làm việc nhóm"</i>. Tạo GitHub Issues cho từng dòng trong bảng trên và làm theo Pull Request ngay từ đầu.</p></div>
+</section>
+
+<section id="s14">
+  <h2><span class="num">❓</span>Câu hỏi vấn đáp tự ôn</h2>
+  <details><summary>Phân biệt MembershipPlan và Membership?</summary><div><code>MembershipPlan</code> là sản phẩm phòng tập bán (tên, giá, số ngày). <code>Membership</code> là gói một hội viên cụ thể đã mua, có ngày bắt đầu, ngày kết thúc và trạng thái. Một Plan sinh ra nhiều Membership.</div></details>
+  <details><summary>Vì sao quy tắc "không vượt sức chứa" đặt trong Domain mà không đặt ở Controller?</summary><div>Domain là trung tâm, không phụ thuộc framework hay database (Clean Architecture). Đặt ở Domain thì mọi đường gọi (API, worker) đều phải tuân thủ, và test được bằng xUnit thuần, không cần DB.</div></details>
+  <details><summary>Hai người cùng đặt chỗ cuối cùng một lúc thì sao?</summary><div>Dùng transaction kèm khoá dòng (<code>SELECT ... FOR UPDATE</code>) trên buổi lớp, hoặc cột phiên bản (optimistic concurrency của EF Core). Người thứ hai nhận lỗi <code>409</code> hoặc được đưa vào hàng chờ.</div></details>
+  <details><summary>Vì sao QR phải đổi sau 60 giây? Làm sao đảm bảo chỉ dùng 1 lần?</summary><div>Để chụp màn hình gửi cho người khác cũng vô dụng. Token lưu trong Redis với TTL 60s; khi quét dùng <code>GETDEL</code> (đọc và xoá trong một bước) nên lần quét thứ hai không còn token, trả <code>410</code>.</div></details>
+  <details><summary>Vì sao gửi email qua Kafka mà không gửi luôn trong API?</summary><div>Gửi email chậm và có thể lỗi. Đẩy sự kiện lên Kafka để worker xử lý riêng, API trả lời ngay, có thể thử lại khi lỗi; worker cần chống gửi trùng (idempotent) giống bảng <code>email_log</code> trong BT04.</div></details>
+  <details><summary>Access token và refresh token khác nhau thế nào?</summary><div>Access token sống ngắn (ví dụ 15 phút), gửi kèm mỗi request. Refresh token sống dài (ví dụ 7 ngày), chỉ dùng để xin access token mới, lưu trong cookie HttpOnly chứ không lưu <code>localStorage</code> (IN4529 Ch6).</div></details>
+  <details><summary>Strategy khác Decorator ở điểm nào trong GymHub?</summary><div>Strategy <b>thay thế</b> cả cách tính (chọn một trong nhiều chính sách giá). Decorator <b>bọc thêm</b> hành vi quanh đối tượng gốc (thêm log, thêm thử lại cho bộ gửi thông báo) mà vẫn giữ hành vi cũ.</div></details>
+</section>
+
+<div class="footer">GymHub · Tài liệu giải thích đề tài · Học kỳ 1, 2026–2027 · Trường Đại học Đồng Tháp</div>
+</div>
+</main>
+
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+const blocks=[...document.querySelectorAll('.mermaid')];
+blocks.forEach(b=>b.dataset.src=b.textContent);
+async function render(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  mermaid.initialize({startOnLoad:false,theme:dark?'dark':'default',fontFamily:'Be Vietnam Pro'});
+  blocks.forEach(b=>{b.removeAttribute('data-processed');b.innerHTML=b.dataset.src;});
+  await mermaid.run({nodes:blocks});
+}
+window.__renderMermaid=render;
+render();
+</script>
+<script>
+const root=document.documentElement, themeBtn=document.getElementById('themeBtn');
+function setTheme(t){root.dataset.theme=t;localStorage.setItem('gymhub-theme',t);
+  themeBtn.innerHTML=t==='dark'?'☀️ <span>Sáng</span>':'🌙 <span>Tối</span>';
+  if(window.__renderMermaid) window.__renderMermaid();}
+setTheme(localStorage.getItem('gymhub-theme')||'light');
+themeBtn.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+
+const sidebar=document.getElementById('sidebar');
+document.getElementById('menuBtn').onclick=()=>sidebar.classList.toggle('open');
+const links=[...sidebar.querySelectorAll('a')];
+links.forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));}})},
+  {rootMargin:'-80px 0px -65% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+</script>
+</body>
+</html>

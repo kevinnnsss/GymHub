@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymHub – EF Core Code First và PostgreSQL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --sidebar-w: 268px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(37, 99, 235, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(5, 150, 105, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(217, 119, 6, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(124, 58, 237, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(220, 38, 38, 0.16);
+      --code-bg: #060b16;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 60px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+    .menu-toggle { display: none; }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    .sidebar {
+      position: sticky;
+      top: 60px;
+      width: var(--sidebar-w);
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      flex-shrink: 0;
+    }
+    .sidebar-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 10px;
+    }
+    .toc {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 9px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .toc a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .toc a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .main {
+      flex: 1;
+      padding: 36px 28px 80px;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+    .content {
+      width: 100%;
+      max-width: 850px;
+    }
+
+    /* Typography & Sections */
+    .hero {
+      margin-bottom: 28px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    section {
+      margin-top: 38px;
+      scroll-margin-top: 80px;
+    }
+    section h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    p + p { margin-top: 10px; }
+
+    /* Summary card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .summary-card h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      border: 1px solid transparent;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 0.92rem;
+    }
+    .callout-icon { font-size: 1.15rem; line-height: 1.4; }
+    .callout-info { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+    .callout-tip { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+    .callout-warn { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+    .callout strong { display: block; margin-bottom: 2px; }
+
+    /* Mermaid card */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    /* Cards & Tabs */
+    .enum-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h4 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .pill-green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .pill-red { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: transparent; }
+
+    /* Interactive Table Explorer */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    pre.sql {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.81rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Details / Accordion */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.94rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "▸";
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details[open] summary::after { transform: rotate(90deg); }
+    details[open] summary { margin-bottom: 10px; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 60px;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 24px 16px 60px; }
+      .hero h1 { font-size: 1.55rem; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .copy-btn, .tab-bar { display: none !important; }
+      .main { padding: 0; }
+      .content { max-width: 100%; }
+      details { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>🐘 GymHub PostgreSQL</span>
+      <span class="brand-badge">HTML Demo</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn menu-toggle" onclick="toggleSidebar()">☰ Mục lục</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ In / Xuất PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">Mục lục tài liệu</div>
+      <ul class="toc" id="tocList">
+        <li><a href="#lua-chon" class="active">Lý do chọn Code First</a></li>
+        <li><a href="#code-first">1. EF Core Code First</a></li>
+        <li><a href="#tong-quan">Tổng quan dữ liệu mẫu</a></li>
+        <li><a href="#erd">2. Sơ đồ ERD (8 bảng)</a></li>
+        <li><a href="#enums">3. Kiểu ENUM & Quy tắc</a></li>
+        <li><a href="#bang-chi-tiet">4. Chi tiết từng bảng</a></li>
+        <li><a href="#sql-demo">5. Đối chiếu kết quả truy vấn</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div class="hero">
+          <div class="hero-tag">EF Core 10 · PostgreSQL 18</div>
+          <h1>GymHub · Thiết kế dữ liệu bằng Code First</h1>
+          <p>Từ các lớp C# đến migration cho hệ thống đặt lớp GymHub. Xem mô hình, quan hệ và kết quả truy vấn ngay trên trang, hoặc sao chép mã để chạy trong một project demo riêng.</p>
+        </div>
+
+        <section id="lua-chon">
+          <h2>Vì sao GymHub chọn Code First?</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Cách thiết kế</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Code First</th><td>Entity C# và cấu hình EF mô tả cấu trúc dữ liệu ngay trong dự án .NET. Hai thành viên có thể lấy cùng migration từ Git để dựng lại database.</td><td>Nhóm phải hiểu cách EF ánh xạ sang PostgreSQL, kiểm tra các khóa ghép và xem lại migration khi hai người cùng sửa mô hình.</td></tr>
+              <tr><th scope="row">Database First</th><td>Thuận tiện khi đã có database hoặc cần thiết kế khóa, index và kiểu dữ liệu trực tiếp bằng công cụ PostgreSQL.</td><td>Khi đổi schema, nhóm phải cập nhật ánh xạ C# tương ứng. Các lớp sinh từ bảng vẫn cần bổ sung hành vi như hủy chỗ đúng hạn.</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Quyết định của nhóm:</strong> GymHub đang ở giai đoạn demo, dùng .NET và có hai người phát triển. Với môn Hướng đối tượng, nhóm giải thích được quan hệ giữa hội viên, buổi lớp và lượt đặt ngay trên mô hình C#. Với môn Backend, migration tái tạo được các khóa và dữ liệu mẫu trên PostgreSQL. Với môn Frontend, cùng một bộ dữ liệu giúp hai người kiểm tra màn hình lớp đầy, hàng chờ và điểm danh với kết quả thống nhất.</p>
+          <p>Ví dụ, unique index trên cặp hội viên và buổi lớp chặn một người đặt hai lần. Khi hai hội viên cùng đặt chỗ cuối, API vẫn cần xử lý trong một giao dịch để giữ đúng sức chứa.</p>
+        </section>
+
+        <section id="code-first">
+          <h2><span class="sec-num">1</span>Tạo mô hình bằng EF Core Code First</h2>
+          <p>Ví dụ, một lượt đặt lớp được biểu diễn bằng <code>Booking</code>. Trong <code>GymHubContext</code>, cặp <code>SessionId</code> và <code>MemberId</code> phải duy nhất. EF Core chuyển cấu hình này thành unique index trên bảng <code>bookings</code> khi tạo migration.</p>
+          <h3>1. Tạo project demo</h3>
+          <p>Dùng .NET 10 SDK và PostgreSQL. Chạy các lệnh sau trong PowerShell khi muốn thử ngoài trang HTML.</p>
+          <details><summary>PowerShell · Khởi tạo project</summary>
+            <div class="code-wrap"><div class="code-header"><span>PowerShell · Khởi tạo project</span><button class="copy-btn" onclick="copyText('cfSetup', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfSetup">dotnet new console -n GymHubDemo -f net10.0
+cd GymHubDemo
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.15
+dotnet new tool-manifest
+dotnet tool install dotnet-ef --version 10.0.15</pre></div>
+          </details>
+          <h3>2. Thêm bốn tệp C# vào thư mục chứa .csproj</h3>
+          <p><strong>Ví dụ: An đặt lớp Yoga.</strong> Nguyễn Văn An đặt một chỗ trong buổi Yoga Cơ Bản lúc 15:30 ngày 17/12/2026. An quét QR lúc 15:25 cùng ngày. Trong dữ liệu demo, lượt đặt của An có trạng thái <code>CheckedIn</code>.</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th scope="col">Tệp C#</th><th scope="col">Câu hỏi</th><th scope="col">Áp dụng vào lượt đặt của An</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>Entities.cs</code></th><td>Một lượt đặt lưu thông tin gì?</td><td>Lớp <code>Booking</code> có <code>MemberId</code> để biết An là người đặt, <code>SessionId</code> để xác định đúng buổi Yoga 15:30 và <code>Status</code> để ghi trạng thái lượt đặt. Lớp <code>CheckIn</code> lưu thời điểm An quét mã.</td></tr>
+                <tr><th scope="row"><code>GymHubContext.cs</code></th><td>Điều gì ngăn An đặt hai chỗ trong cùng buổi?</td><td>Context liên kết lượt đặt với hội viên và buổi tập, rồi cấu hình cặp <code>(SessionId, MemberId)</code> phải duy nhất. Nếu đã có lượt đặt của An cho buổi Yoga này, PostgreSQL sẽ từ chối thêm dòng thứ hai có cùng cặp giá trị.</td></tr>
+                <tr><th scope="row"><code>GymHubFactory.cs</code></th><td>EF Core biết dùng database nào khi chạy migration?</td><td>Factory đọc chuỗi kết nối từ <code>GYMHUB_DB</code> và tạo <code>GymHubContext</code> với cấu hình PostgreSQL. Tệp này cũng cấu hình cách EF ánh xạ các trạng thái C# như <code>CheckedIn</code> sang giá trị tương ứng trong PostgreSQL.</td></tr>
+                <tr><th scope="row"><code>DemoData.cs</code></th><td>Vì sao mở demo đã thấy An trong báo cáo Yoga?</td><td>Tệp dùng <code>HasData</code> để khai báo 34 bản ghi mẫu, trong đó có An, buổi Yoga, lượt đặt và lượt check-in lúc 15:25. Các bản ghi liên kết qua ID và mô tả dữ liệu tại 10:00 ngày 18/12/2026, giờ Việt Nam.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Bốn tệp phối hợp khi chạy migration như thế nào?</strong> Khi bạn chạy <code>dotnet ef migrations add InitialCreate</code>, EF dùng Factory để tạo Context. Context kết hợp các lớp trong <code>Entities.cs</code>, các ràng buộc và dữ liệu từ <code>DemoData.cs</code> để EF sinh migration. Khi bạn chạy <code>dotnet ef database update</code>, EF mới áp dụng migration vào PostgreSQL. Lúc đó bạn có thể truy vấn lượt đặt Yoga của An.</p>
+          <details><summary>Entities.cs</summary>
+            <div class="code-wrap"><div class="code-header"><span>Entities.cs</span><button class="copy-btn" onclick="copyText('cfEntities', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfEntities">using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace GymHub;
+
+public enum UserRole { Member, Trainer, Admin }
+
+public enum MembershipStatus { PendingPayment, Active, Expired }
+
+public enum BookingStatus { Booked, Waitlisted, Cancelled, CheckedIn, NoShow }
+
+[Table("members")]
+public sealed class Member
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("full_name"), MaxLength(120)]
+    public required string FullName { get; set; }
+
+    [Column("email"), MaxLength(150)]
+    public required string Email { get; set; }
+
+    [Column("phone"), MaxLength(20)]
+    public string? Phone { get; set; }
+
+    [Column("role")]
+    public UserRole Role { get; set; }
+
+    [Column("booking_locked_until")]
+    public DateTimeOffset? BookingLockedUntil { get; set; }
+
+    [Column("created_at")]
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+[Table("membership_plans")]
+public sealed class MembershipPlan
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("name"), MaxLength(100)]
+    public required string Name { get; set; }
+
+    [Column("duration_days")]
+    public int DurationDays { get; set; }
+
+    [Column("price", TypeName = "numeric(12,0)")]
+    public decimal Price { get; set; }
+
+    [Column("description")]
+    public string? Description { get; set; }
+}
+
+[Table("memberships")]
+public sealed class Membership
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("member_id")]
+    public Guid MemberId { get; set; }
+
+    [Column("plan_id")]
+    public Guid PlanId { get; set; }
+
+    [Column("start_date")]
+    public DateOnly StartDate { get; set; }
+
+    [Column("end_date")]
+    public DateOnly EndDate { get; set; }
+
+    [Column("final_price", TypeName = "numeric(12,0)")]
+    public decimal FinalPrice { get; set; }
+
+    [Column("status")]
+    public MembershipStatus Status { get; set; }
+
+    [Column("created_at")]
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+[Table("trainers")]
+public sealed class Trainer
+{
+    [Column("member_id")]
+    public Guid MemberId { get; set; }
+
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("full_name"), MaxLength(120)]
+    public required string FullName { get; set; }
+
+    [Column("slug"), MaxLength(120)]
+    public required string Slug { get; set; }
+
+    [Column("specialty"), MaxLength(150)]
+    public string? Specialty { get; set; }
+
+    [Column("bio")]
+    public string? Bio { get; set; }
+}
+
+[Table("class_types")]
+public sealed class ClassType
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("name"), MaxLength(100)]
+    public required string Name { get; set; }
+
+    [Column("slug"), MaxLength(100)]
+    public required string Slug { get; set; }
+
+    [Column("description")]
+    public string? Description { get; set; }
+}
+
+[Table("class_sessions")]
+public sealed class ClassSession
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("class_type_id")]
+    public Guid ClassTypeId { get; set; }
+
+    [Column("trainer_id")]
+    public Guid TrainerId { get; set; }
+
+    [Column("room_name"), MaxLength(80)]
+    public required string RoomName { get; set; }
+
+    [Column("starts_at")]
+    public DateTimeOffset StartsAt { get; set; }
+
+    [Column("ends_at")]
+    public DateTimeOffset EndsAt { get; set; }
+
+    [Column("capacity")]
+    public int Capacity { get; set; }
+}
+
+[Table("bookings")]
+public sealed class Booking
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("session_id")]
+    public Guid SessionId { get; set; }
+
+    [Column("member_id")]
+    public Guid MemberId { get; set; }
+
+    [Column("status")]
+    public BookingStatus Status { get; set; }
+
+    [Column("booked_at")]
+    public DateTimeOffset BookedAt { get; set; }
+
+    [Column("updated_at")]
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+[Table("check_ins")]
+public sealed class CheckIn
+{
+    [Column("id")]
+    public Guid Id { get; set; }
+
+    [Column("member_id")]
+    public Guid MemberId { get; set; }
+
+    [Column("booking_id")]
+    public Guid? BookingId { get; set; }
+
+    [Column("checked_in_at")]
+    public DateTimeOffset CheckedInAt { get; set; }
+
+    [Column("qr_token"), MaxLength(120)]
+    public required string QrToken { get; set; }
+}</pre></div>
+          </details>
+          <details><summary>GymHubContext.cs</summary>
+            <div class="code-wrap"><div class="code-header"><span>GymHubContext.cs</span><button class="copy-btn" onclick="copyText('cfGymHubContext', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfGymHubContext">using Microsoft.EntityFrameworkCore;
+
+namespace GymHub;
+
+public sealed class GymHubContext(DbContextOptions&lt;GymHubContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Member&gt; Members =&gt; Set&lt;Member&gt;();
+    public DbSet&lt;MembershipPlan&gt; MembershipPlans =&gt; Set&lt;MembershipPlan&gt;();
+    public DbSet&lt;Membership&gt; Memberships =&gt; Set&lt;Membership&gt;();
+    public DbSet&lt;Trainer&gt; Trainers =&gt; Set&lt;Trainer&gt;();
+    public DbSet&lt;ClassType&gt; ClassTypes =&gt; Set&lt;ClassType&gt;();
+    public DbSet&lt;ClassSession&gt; ClassSessions =&gt; Set&lt;ClassSession&gt;();
+    public DbSet&lt;Booking&gt; Bookings =&gt; Set&lt;Booking&gt;();
+    public DbSet&lt;CheckIn&gt; CheckIns =&gt; Set&lt;CheckIn&gt;();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        DemoData.Configure(model);
+
+        model.Entity&lt;Member&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasIndex(x =&gt; x.Email).IsUnique();
+            b.Property(x =&gt; x.Role).HasDefaultValue(UserRole.Member);
+            b.Property(x =&gt; x.CreatedAt).HasDefaultValueSql("now()");
+        });
+
+        model.Entity&lt;MembershipPlan&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasIndex(x =&gt; x.Name).IsUnique();
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_membership_plans_duration_days", "duration_days &gt; 0"));
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_membership_plans_price", "price &gt;= 0"));
+        });
+
+        model.Entity&lt;Membership&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasOne&lt;Member&gt;().WithMany().HasForeignKey(x =&gt; x.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasOne&lt;MembershipPlan&gt;().WithMany().HasForeignKey(x =&gt; x.PlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_memberships_end_date", "end_date &gt;= start_date"));
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_memberships_final_price", "final_price &gt;= 0"));
+            b.Property(x =&gt; x.Status).HasDefaultValue(MembershipStatus.PendingPayment);
+            b.Property(x =&gt; x.CreatedAt).HasDefaultValueSql("now()");
+            b.HasIndex(x =&gt; new { x.MemberId, x.Status })
+                .HasDatabaseName("idx_memberships_member_status");
+        });
+
+        model.Entity&lt;Trainer&gt;(b =&gt;
+        {
+            b.HasIndex(x =&gt; x.MemberId).IsUnique();
+            b.HasOne&lt;Member&gt;().WithOne().HasForeignKey&lt;Trainer&gt;(x =&gt; x.MemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasIndex(x =&gt; x.Slug).IsUnique();
+        });
+
+        model.Entity&lt;ClassType&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasIndex(x =&gt; x.Name).IsUnique();
+            b.HasIndex(x =&gt; x.Slug).IsUnique();
+        });
+
+        model.Entity&lt;ClassSession&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasOne&lt;ClassType&gt;().WithMany().HasForeignKey(x =&gt; x.ClassTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.HasOne&lt;Trainer&gt;().WithMany().HasForeignKey(x =&gt; x.TrainerId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_class_sessions_ends_at", "ends_at &gt; starts_at"));
+            b.ToTable(t =&gt; t.HasCheckConstraint("ck_class_sessions_capacity", "capacity &gt; 0"));
+        });
+
+        model.Entity&lt;Booking&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasOne&lt;ClassSession&gt;().WithMany().HasForeignKey(x =&gt; x.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasOne&lt;Member&gt;().WithMany().HasForeignKey(x =&gt; x.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.Property(x =&gt; x.Status).HasDefaultValue(BookingStatus.Booked);
+            b.Property(x =&gt; x.BookedAt).HasDefaultValueSql("now()");
+            b.Property(x =&gt; x.UpdatedAt).HasDefaultValueSql("now()");
+            b.HasIndex(x =&gt; new { x.SessionId, x.MemberId }).IsUnique();
+            b.HasAlternateKey(x =&gt; new { x.Id, x.MemberId });
+        });
+
+        model.Entity&lt;CheckIn&gt;(b =&gt;
+        {
+            b.Property(x =&gt; x.Id).HasDefaultValueSql("gen_random_uuid()");
+            b.HasOne&lt;Member&gt;().WithMany().HasForeignKey(x =&gt; x.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x =&gt; x.BookingId).IsUnique();
+            b.Property(x =&gt; x.CheckedInAt).HasDefaultValueSql("now()");
+            b.HasOne&lt;Booking&gt;().WithMany()
+                .HasForeignKey(x =&gt; new { x.BookingId, x.MemberId })
+                .HasPrincipalKey(x =&gt; new { x.Id, x.MemberId })
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}</pre></div>
+          </details>
+          <details><summary>GymHubFactory.cs</summary>
+            <div class="code-wrap"><div class="code-header"><span>GymHubFactory.cs</span><button class="copy-btn" onclick="copyText('cfGymHubFactory', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfGymHubFactory">using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+using Npgsql.NameTranslation;
+
+namespace GymHub;
+
+public sealed class GymHubFactory : IDesignTimeDbContextFactory&lt;GymHubContext&gt;
+{
+    public GymHubContext CreateDbContext(string[] args)
+    {
+        var connection = Environment.GetEnvironmentVariable("GYMHUB_DB")
+            ?? throw new InvalidOperationException("Hãy đặt biến môi trường GYMHUB_DB.");
+        var options = new DbContextOptionsBuilder&lt;GymHubContext&gt;();
+        options.UseNpgsql(connection, pg =&gt;
+        {
+            var labels = new NpgsqlNullNameTranslator();
+            pg.MapEnum&lt;UserRole&gt;("user_role", nameTranslator: labels);
+            pg.MapEnum&lt;MembershipStatus&gt;("membership_status", nameTranslator: labels);
+            pg.MapEnum&lt;BookingStatus&gt;("booking_status", nameTranslator: labels);
+        });
+        return new GymHubContext(options.Options);
+    }
+}</pre></div>
+          </details>
+          <details><summary>DemoData.cs</summary>
+            <div class="code-wrap"><div class="code-header"><span>DemoData.cs</span><button class="copy-btn" onclick="copyText('cfDemoData', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfDemoData">using Microsoft.EntityFrameworkCore;
+
+namespace GymHub;
+
+public static class DemoData
+{
+    // Các khóa mẫu cố định giúp migration giữ nguyên liên kết giữa các bảng.
+    private static Guid Id(int number) =&gt; new($"00000000-0000-0000-0000-{number:D12}");
+
+    public static void Configure(ModelBuilder model)
+    {
+        model.Entity&lt;Member&gt;().HasData(
+            new Member
+            {
+                Id = Id(101),
+                FullName = "Nguyễn Văn An",
+                Email = "an.nguyen@gymhub.vn",
+                Phone = "0901000001",
+                Role = UserRole.Member,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(102),
+                FullName = "Trần Thị Bình",
+                Email = "binh.tran@gymhub.vn",
+                Phone = "0901000002",
+                Role = UserRole.Member,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(103),
+                FullName = "Lê Minh Chi",
+                Email = "chi.le@gymhub.vn",
+                Phone = "0901000003",
+                Role = UserRole.Member,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(104),
+                FullName = "Phạm Quốc Dũng",
+                Email = "dung.pham@gymhub.vn",
+                Phone = "0901000004",
+                Role = UserRole.Member,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(105),
+                FullName = "Võ Minh Hà",
+                Email = "ha.vo@gymhub.vn",
+                Phone = "0901000005",
+                Role = UserRole.Member,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(106),
+                FullName = "HLV Mai Hương",
+                Email = "huong@gymhub.vn",
+                Role = UserRole.Trainer,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(107),
+                FullName = "HLV Hoàng Nam",
+                Email = "nam@gymhub.vn",
+                Role = UserRole.Trainer,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(108),
+                FullName = "HLV Khánh Linh",
+                Email = "linh@gymhub.vn",
+                Role = UserRole.Trainer,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Member
+            {
+                Id = Id(109),
+                FullName = "Quản Trị Viên",
+                Email = "admin@gymhub.vn",
+                Phone = "0909999999",
+                Role = UserRole.Admin,
+                CreatedAt = new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.Zero)
+            });
+
+        model.Entity&lt;MembershipPlan&gt;().HasData(
+            new MembershipPlan
+            {
+                Id = Id(201),
+                Name = "Gói 1 Tháng Cơ Bản",
+                DurationDays = 30,
+                Price = 500000,
+                Description = "Tập không giới hạn phòng gym và 12 lớp nhóm/tháng"
+            },
+            new MembershipPlan
+            {
+                Id = Id(202),
+                Name = "Gói 3 Tháng Tiết Kiệm",
+                DurationDays = 90,
+                Price = 1350000,
+                Description = "Tiết kiệm 10%, tham gia mọi lớp nhóm"
+            },
+            new MembershipPlan
+            {
+                Id = Id(203),
+                Name = "Gói 12 Tháng VIP",
+                DurationDays = 365,
+                Price = 4800000,
+                Description = "Ưu tiên đặt lớp, miễn phí tủ đồ và xông hơi"
+            });
+
+        model.Entity&lt;Membership&gt;().HasData(
+            new Membership
+            {
+                Id = Id(301),
+                MemberId = Id(105),
+                PlanId = Id(201),
+                StartDate = new DateOnly(2026, 12, 10),
+                EndDate = new DateOnly(2027, 1, 8),
+                FinalPrice = 500000,
+                Status = MembershipStatus.Active,
+                CreatedAt = new DateTimeOffset(2026, 12, 9, 17, 0, 0, TimeSpan.Zero)
+            },
+            new Membership
+            {
+                Id = Id(302),
+                MemberId = Id(104),
+                PlanId = Id(201),
+                StartDate = new DateOnly(2026, 11, 18),
+                EndDate = new DateOnly(2026, 12, 17),
+                FinalPrice = 500000,
+                Status = MembershipStatus.Expired,
+                CreatedAt = new DateTimeOffset(2026, 11, 17, 17, 0, 0, TimeSpan.Zero)
+            },
+            new Membership
+            {
+                Id = Id(303),
+                MemberId = Id(103),
+                PlanId = Id(201),
+                StartDate = new DateOnly(2026, 12, 18),
+                EndDate = new DateOnly(2027, 1, 16),
+                FinalPrice = 500000,
+                Status = MembershipStatus.PendingPayment,
+                CreatedAt = new DateTimeOffset(2026, 12, 17, 17, 0, 0, TimeSpan.Zero)
+            },
+            new Membership
+            {
+                Id = Id(304),
+                MemberId = Id(101),
+                PlanId = Id(201),
+                StartDate = new DateOnly(2026, 12, 13),
+                EndDate = new DateOnly(2027, 1, 11),
+                FinalPrice = 400000,
+                Status = MembershipStatus.Active,
+                CreatedAt = new DateTimeOffset(2026, 12, 12, 17, 0, 0, TimeSpan.Zero)
+            },
+            new Membership
+            {
+                Id = Id(305),
+                MemberId = Id(102),
+                PlanId = Id(202),
+                StartDate = new DateOnly(2026, 12, 8),
+                EndDate = new DateOnly(2027, 3, 7),
+                FinalPrice = 1350000,
+                Status = MembershipStatus.Active,
+                CreatedAt = new DateTimeOffset(2026, 12, 7, 17, 0, 0, TimeSpan.Zero)
+            });
+
+        model.Entity&lt;Trainer&gt;().HasData(
+            new Trainer
+            {
+                Id = Id(401),
+                MemberId = Id(106),
+                FullName = "HLV Mai Hương",
+                Slug = "hlv-mai-huong",
+                Specialty = "Yoga &amp; Hồi phục"
+            },
+            new Trainer
+            {
+                Id = Id(402),
+                MemberId = Id(107),
+                FullName = "HLV Hoàng Nam",
+                Slug = "hlv-hoang-nam",
+                Specialty = "HIIT &amp; Cardio Đốt Mỡ"
+            },
+            new Trainer
+            {
+                Id = Id(403),
+                MemberId = Id(108),
+                FullName = "HLV Khánh Linh",
+                Slug = "hlv-khanh-linh",
+                Specialty = "Pilates &amp; Core"
+            });
+
+        model.Entity&lt;ClassType&gt;().HasData(
+            new ClassType
+            {
+                Id = Id(501),
+                Name = "Yoga Cơ Bản",
+                Slug = "yoga-co-ban",
+                Description = "Phù hợp người mới, giãn cơ và giảm stress"
+            },
+            new ClassType
+            {
+                Id = Id(502),
+                Name = "HIIT Đốt Mỡ",
+                Slug = "hiit-dot-mo",
+                Description = "Cường độ cao ngắt quãng 45 phút"
+            },
+            new ClassType
+            {
+                Id = Id(503),
+                Name = "Pilates Core",
+                Slug = "pilates-core",
+                Description = "Tăng độ dẻo dai và sức mạnh cơ lõi"
+            });
+
+        model.Entity&lt;ClassSession&gt;().HasData(
+            new ClassSession
+            {
+                Id = Id(601),
+                ClassTypeId = Id(501),
+                TrainerId = Id(401),
+                RoomName = "Phòng Studio A",
+                StartsAt = new DateTimeOffset(2026, 12, 17, 8, 30, 0, TimeSpan.Zero),
+                EndsAt = new DateTimeOffset(2026, 12, 17, 9, 30, 0, TimeSpan.Zero),
+                Capacity = 15
+            },
+            new ClassSession
+            {
+                Id = Id(602),
+                ClassTypeId = Id(502),
+                TrainerId = Id(402),
+                RoomName = "Phòng Cardio B",
+                StartsAt = new DateTimeOffset(2026, 12, 18, 12, 30, 0, TimeSpan.Zero),
+                EndsAt = new DateTimeOffset(2026, 12, 18, 13, 15, 0, TimeSpan.Zero),
+                Capacity = 2
+            },
+            new ClassSession
+            {
+                Id = Id(603),
+                ClassTypeId = Id(503),
+                TrainerId = Id(403),
+                RoomName = "Phòng Studio A",
+                StartsAt = new DateTimeOffset(2026, 12, 19, 8, 30, 0, TimeSpan.Zero),
+                EndsAt = new DateTimeOffset(2026, 12, 19, 9, 30, 0, TimeSpan.Zero),
+                Capacity = 12
+            });
+
+        model.Entity&lt;Booking&gt;().HasData(
+            new Booking
+            {
+                Id = Id(701),
+                SessionId = Id(601),
+                MemberId = Id(104),
+                Status = BookingStatus.NoShow,
+                BookedAt = new DateTimeOffset(2026, 12, 16, 2, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 9, 30, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(702),
+                SessionId = Id(601),
+                MemberId = Id(101),
+                Status = BookingStatus.CheckedIn,
+                BookedAt = new DateTimeOffset(2026, 12, 16, 1, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 8, 25, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(703),
+                SessionId = Id(602),
+                MemberId = Id(105),
+                Status = BookingStatus.Waitlisted,
+                BookedAt = new DateTimeOffset(2026, 12, 17, 3, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 3, 0, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(704),
+                SessionId = Id(602),
+                MemberId = Id(102),
+                Status = BookingStatus.Booked,
+                BookedAt = new DateTimeOffset(2026, 12, 17, 2, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 2, 0, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(705),
+                SessionId = Id(602),
+                MemberId = Id(101),
+                Status = BookingStatus.Booked,
+                BookedAt = new DateTimeOffset(2026, 12, 17, 1, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 1, 0, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(706),
+                SessionId = Id(603),
+                MemberId = Id(102),
+                Status = BookingStatus.Booked,
+                BookedAt = new DateTimeOffset(2026, 12, 17, 4, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 17, 4, 0, 0, TimeSpan.Zero)
+            },
+            new Booking
+            {
+                Id = Id(707),
+                SessionId = Id(603),
+                MemberId = Id(101),
+                Status = BookingStatus.Cancelled,
+                BookedAt = new DateTimeOffset(2026, 12, 17, 5, 0, 0, TimeSpan.Zero),
+                UpdatedAt = new DateTimeOffset(2026, 12, 18, 1, 0, 0, TimeSpan.Zero)
+            });
+
+        model.Entity&lt;CheckIn&gt;().HasData(
+            new CheckIn
+            {
+                Id = Id(801),
+                MemberId = Id(101),
+                BookingId = Id(702),
+                CheckedInAt = new DateTimeOffset(2026, 12, 17, 8, 25, 0, TimeSpan.Zero),
+                QrToken = "QR-DEMO-AN-20261217-01"
+            });
+    }
+}</pre></div>
+          </details>
+          <h3>3. Tạo migration, xem SQL và áp dụng</h3>
+          <p>Thay thông tin kết nối bằng tài khoản PostgreSQL của bạn và chọn database demo mới. Sau khi tạo <code>InitialCreate</code>, mở <code>initial.sql</code> để xem các bảng và khóa trước khi chạy lệnh cuối.</p>
+          <details><summary>PowerShell · Migration</summary>
+            <div class="code-wrap"><div class="code-header"><span>PowerShell · Migration</span><button class="copy-btn" onclick="copyText('cfMigrate', this)">📋 Copy</button></div>
+              <pre class="sql" id="cfMigrate">$env:GYMHUB_DB = 'Host=localhost;Database=gymhub_codefirst_demo;Username=postgres;Password=&lt;mat_khau_cua_ban&gt;'
+dotnet ef migrations add InitialCreate --context GymHubContext
+dotnet ef migrations script 0 InitialCreate --output initial.sql
+dotnet ef database update --context GymHubContext</pre></div>
+          </details>
+          <p>Migration <code>InitialCreate</code> tạo 8 bảng nghiệp vụ và chèn 34 bản ghi từ <code>DemoData</code>. Khi chạy lại <code>database update</code>, EF kiểm tra lịch sử migration và giữ nguyên số dòng. Mở <a href="#sql-demo">ba truy vấn báo cáo</a> để đối chiếu kết quả.</p>
+        </section>
+
+        <!-- Tổng quan -->
+        <section id="tong-quan">
+          <h2>Tổng quan dữ liệu mẫu</h2>
+          <div class="summary-card">
+            <h3>⚡ 4 điểm cốt lõi của CSDL Demo</h3>
+            <ul style="padding-left: 18px; color: var(--muted);">
+              <li><strong>Bám sát Domain GymHub:</strong> Gồm 8 bảng lõi quản lý hội viên, gói tập, huấn luyện viên, lịch lớp, đặt chỗ/hàng chờ và check-in QR.</li>
+              <li><strong>Chuẩn PostgreSQL hiện đại:</strong> Dùng khóa chính <code>UUID</code> (<code>gen_random_uuid()</code>), <code>TIMESTAMPTZ</code> cho múi giờ và 3 kiểu <code>ENUM</code> tường minh.</li>
+              <li><strong>Ràng buộc chặt ở tầng DB:</strong> Chống đặt trùng 1 buổi (<code>UNIQUE(session_id, member_id)</code>), kiểm tra <code>ends_at &gt; starts_at</code> và <code>capacity &gt; 0</code>.</li>
+              <li><strong>Dữ liệu mẫu đủ kịch bản:</strong> Có sẵn hội viên Active/Pending/Expired, lớp đầy vào <em>Waitlisted</em>, check-in QR và <em>NoShow</em>.</li>
+            </ul>
+            <div class="summary-grid">
+              <div class="stat-box">
+                <div class="stat-val">8 bảng</div>
+                <div class="stat-label">Bảng nghiệp vụ</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">3 ENUM</div>
+                <div class="stat-label">Kiểm soát trạng thái</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">5 index tra cứu</div>
+                <div class="stat-label">Tối ưu truy vấn lịch</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">34 dòng</div>
+                <div class="stat-label">Dữ liệu mẫu minh họa</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ERD -->
+        <section id="erd">
+          <h2><span class="sec-num">2</span>Sơ đồ quan hệ thực thể (ERD)</h2>
+          <p>Sơ đồ dưới đây thể hiện quan hệ giữa 8 bảng trong PostgreSQL. Tất cả các khóa chính đều sử dụng kiểu <code>UUID</code>.</p>
+          <div class="diagram-box" style="margin-top: 12px;">
+            <div class="mermaid">
+erDiagram
+    members ||--o{ memberships : "đăng ký"
+    membership_plans ||--o{ memberships : "thuộc gói"
+    class_types ||--o{ class_sessions : "phân loại"
+    members ||--o| trainers : "tài khoản HLV"
+    trainers ||--o{ class_sessions : "phụ trách"
+    class_sessions ||--o{ bookings : "có lượt đặt"
+    members ||--o{ bookings : "đặt chỗ"
+    members ||--o{ check_ins : "quét QR"
+    bookings |o--o| check_ins : "xác nhận"
+
+    members {
+        uuid id PK
+        varchar full_name
+        varchar email UK
+        user_role role
+        timestamptz booking_locked_until
+    }
+    membership_plans {
+        uuid id PK
+        varchar name UK
+        int duration_days
+        numeric price
+    }
+    memberships {
+        uuid id PK
+        uuid member_id FK
+        uuid plan_id FK
+        date start_date
+        date end_date
+        membership_status status
+    }
+    trainers {
+        uuid id PK
+        uuid member_id FK,UK
+        varchar full_name
+        varchar slug UK
+        varchar specialty
+    }
+    class_types {
+        uuid id PK
+        varchar name UK
+        varchar slug UK
+    }
+    class_sessions {
+        uuid id PK
+        uuid class_type_id FK
+        uuid trainer_id FK
+        varchar room_name
+        timestamptz starts_at
+        int capacity
+    }
+    bookings {
+        uuid id PK
+        uuid session_id FK
+        uuid member_id FK
+        booking_status status
+    }
+    check_ins {
+        uuid id PK
+        uuid member_id FK
+        uuid booking_id FK,UK
+        timestamptz checked_in_at
+        varchar qr_token
+    }
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ENUM & Rules -->
+        <section id="enums">
+          <h2><span class="sec-num">3</span>Kiểu ENUM & Ràng buộc nghiệp vụ</h2>
+          <div class="enum-grid">
+            <div class="card">
+              <h4><code>user_role</code></h4>
+              <p style="font-size: 0.84rem; color: var(--muted);">Phân quyền người dùng trong hệ thống.</p>
+              <div class="pill-list">
+                <span class="pill pill-blue">Member</span>
+                <span class="pill pill-purple">Trainer</span>
+                <span class="pill pill-amber">Admin</span>
+              </div>
+            </div>
+            <div class="card">
+              <h4><code>membership_status</code></h4>
+              <p style="font-size: 0.84rem; color: var(--muted);">Vòng đời thanh toán gói tập.</p>
+              <div class="pill-list">
+                <span class="pill pill-amber">PendingPayment</span>
+                <span class="pill pill-green">Active</span>
+                <span class="pill pill-red">Expired</span>
+              </div>
+            </div>
+            <div class="card">
+              <h4><code>booking_status</code></h4>
+              <p style="font-size: 0.84rem; color: var(--muted);">Vòng đời đặt chỗ & hàng chờ.</p>
+              <div class="pill-list">
+                <span class="pill pill-blue">Booked</span>
+                <span class="pill pill-amber">Waitlisted</span>
+                <span class="pill pill-green">CheckedIn</span>
+                <span class="pill">Cancelled</span>
+                <span class="pill pill-red">NoShow</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Chống đặt hai lần cùng buổi (Unique Constraint)</strong>
+              Bảng <code>bookings</code> có ràng buộc <code>UNIQUE (session_id, member_id)</code> giúp đảm bảo ở tầng CSDL rằng một hội viên không bao giờ có 2 bản ghi đặt chỗ cho cùng một buổi tập, kể cả khi gửi 2 request song song.
+            </div>
+          </div>
+
+          <div class="callout callout-tip">
+            <div class="callout-icon">💡</div>
+            <div>
+              <strong>Tối ưu hiệu năng với 5 index tra cứu chọn lọc</strong>
+              Các cột hay lọc như <code>memberships(member_id, status)</code>, <code>class_sessions(starts_at)</code> và <code>bookings(session_id, status)</code> đều được đánh index để API lấy lịch lớp và đếm chỗ trống chạy nhanh.
+            </div>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-icon">⚠️</div>
+            <div>
+              <strong>Bảo vệ dữ liệu tham chiếu (ON DELETE)</strong>
+              Dùng <code>ON DELETE RESTRICT</code> cho <code>membership_plans</code>, <code>class_types</code>, <code>trainers</code> để tránh vô tình xóa mất gói tập hoặc HLV đang có lịch sử giao dịch.
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Table Explorer -->
+        <section id="bang-chi-tiet">
+          <h2><span class="sec-num">4</span>Khám phá chi tiết từng bảng</h2>
+          <p>Bấm chọn tên bảng bên dưới để xem cấu trúc cột và dữ liệu demo tương ứng:</p>
+
+          <div class="tab-bar" id="tableTabs" style="margin-top: 12px;"></div>
+
+          <div id="tableDesc" style="margin-bottom: 10px; font-size: 0.9rem; color: var(--muted);"></div>
+
+          <div class="tbl-wrap" style="margin-bottom: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tên cột</th>
+                  <th>Kiểu PostgreSQL</th>
+                  <th>Ràng buộc</th>
+                  <th>Mô tả</th>
+                </tr>
+              </thead>
+              <tbody id="schemaBody"></tbody>
+            </table>
+          </div>
+
+          <h4 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--muted);">📋 Dữ liệu mẫu trong bảng <code id="sampleTableName"></code></h4>
+          <div class="tbl-wrap">
+            <table id="sampleTable"></table>
+          </div>
+        </section>
+
+        <!-- 5. Interactive SQL Query Demo -->
+        <section id="sql-demo">
+          <h2><span class="sec-num">5</span>Truy vấn SQL và kết quả mẫu</h2>
+          <p>Chọn một tình huống truy vấn phổ biến của Backend GymHub để xem câu lệnh PostgreSQL và kết quả trả về từ dữ liệu mẫu:</p>
+
+          <p>Tỷ lệ chuyên cần (%) = 100 × số CheckedIn / (CheckedIn + NoShow). NULL nghĩa là chưa có lượt nào được chốt.</p>
+          <div class="tab-bar" id="queryTabs" style="margin-top: 12px;"></div>
+
+          <div class="code-wrap">
+            <div class="code-header">
+              <span id="queryTitle">SQL Query</span>
+              <button class="copy-btn" onclick="copyText('queryCode', this)">📋 Copy SQL</button>
+            </div>
+            <pre class="sql" id="queryCode"></pre>
+          </div>
+
+          <h4 style="font-size: 0.9rem; margin: 14px 0 8px; color: var(--green);">✅ Kết quả từ dữ liệu mẫu của migration</h4>
+          <div class="tbl-wrap">
+            <table id="queryResultTable"></table>
+          </div>
+        </section>
+
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Initialize Mermaid
+    mermaid.initialize({ startOnLoad: true, theme: "default", securityLevel: "loose" });
+
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    // Copy helper
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Đã copy!";
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    }
+
+    // Table Explorer Data
+    const tablesData = {
+      members: {
+        desc: "Lưu tài khoản hội viên, HLV và quản trị viên. Cột booking_locked_until dùng để khóa quyền đặt lớp nếu hội viên vi phạm NoShow nhiều lần.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã định danh duy nhất (gen_random_uuid())"],
+          ["full_name", "VARCHAR(120)", "NOT NULL", "Họ và tên"],
+          ["email", "VARCHAR(150)", "UNIQUE, NOT NULL", "Email đăng nhập"],
+          ["phone", "VARCHAR(20)", "NULL", "Số điện thoại liên hệ"],
+          ["role", "user_role", "DEFAULT 'Member'", "Vai trò: Member / Trainer / Admin"],
+          ["booking_locked_until", "TIMESTAMPTZ", "NULL", "Thời hạn khóa đặt chỗ (nếu vi phạm)"]
+        ],
+        sampleHeaders: ["full_name", "email", "role", "booking_locked_until"],
+        sampleRows: [
+          ["Nguyễn Văn An", "an.nguyen@gymhub.vn", "Member", "NULL"],
+          ["Trần Thị Bình", "binh.tran@gymhub.vn", "Member", "NULL"],
+          ["Lê Minh Chi", "chi.le@gymhub.vn", "Member", "NULL"],
+          ["Phạm Quốc Dũng", "dung.pham@gymhub.vn", "Member", "NULL"],
+          ["Võ Minh Hà", "ha.vo@gymhub.vn", "Member", "NULL"],
+          ["HLV Mai Hương", "huong@gymhub.vn", "Trainer", "NULL"],
+          ["HLV Khánh Linh", "linh@gymhub.vn", "Trainer", "NULL"],
+          ["HLV Hoàng Nam", "nam@gymhub.vn", "Trainer", "NULL"],
+          ["Quản Trị Viên", "admin@gymhub.vn", "Admin", "NULL"]
+        ]
+      },
+      membership_plans: {
+        desc: "Danh mục các gói tập phòng gym. Dùng để Factory tính ngày hết hạn và Strategy tính giá ưu đãi.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã gói tập"],
+          ["name", "VARCHAR(100)", "UNIQUE, NOT NULL", "Tên gói tập"],
+          ["duration_days", "INT", "CHECK (> 0)", "Số ngày hiệu lực (30, 90, 365)"],
+          ["price", "NUMERIC(12,0)", "CHECK (>= 0)", "Giá niêm yết (VNĐ)"],
+          ["description", "TEXT", "NULL", "Quyền lợi đi kèm"]
+        ],
+        sampleHeaders: ["name", "duration_days", "price", "description"],
+        sampleRows: [
+          ["Gói 1 Tháng Cơ Bản", "30", "500000", "Tập không giới hạn phòng gym và 12 lớp nhóm/tháng"],
+          ["Gói 3 Tháng Tiết Kiệm", "90", "1350000", "Tiết kiệm 10%, tham gia mọi lớp nhóm"],
+          ["Gói 12 Tháng VIP", "365", "4800000", "Ưu tiên đặt lớp, miễn phí tủ đồ và xông hơi"]
+        ]
+      },
+      memberships: {
+        desc: "Lịch sử mua gói của từng hội viên. Lưu final_price sau khi áp dụng chiến lược giảm giá (VD: sinh viên -20%).",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã đăng ký gói"],
+          ["member_id", "UUID", "FK -> members(id)", "Hội viên sở hữu"],
+          ["plan_id", "UUID", "FK -> membership_plans(id)", "Gói đã chọn"],
+          ["start_date", "DATE", "NOT NULL", "Ngày bắt đầu hiệu lực"],
+          ["end_date", "DATE", "CHECK (>= start_date)", "Ngày hết hạn"],
+          ["final_price", "NUMERIC(12,0)", "CHECK (>= 0)", "Giá thực tế phải trả"],
+          ["status", "membership_status", "DEFAULT 'PendingPayment'", "PendingPayment / Active / Expired"]
+        ],
+        sampleHeaders: ["full_name", "email", "plan_name", "final_price", "status", "start_date", "end_date"],
+        sampleRows: [
+          ["Nguyễn Văn An", "an.nguyen@gymhub.vn", "Gói 1 Tháng Cơ Bản", "400000", "Active", "2026-12-13", "2027-01-11"],
+          ["Trần Thị Bình", "binh.tran@gymhub.vn", "Gói 3 Tháng Tiết Kiệm", "1350000", "Active", "2026-12-08", "2027-03-07"],
+          ["Lê Minh Chi", "chi.le@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "PendingPayment", "2026-12-18", "2027-01-16"],
+          ["Phạm Quốc Dũng", "dung.pham@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "Expired", "2026-11-18", "2026-12-17"],
+          ["Võ Minh Hà", "ha.vo@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "Active", "2026-12-10", "2027-01-08"]
+        ]
+      },
+      trainers: {
+        desc: "Danh sách huấn luyện viên phụ trách các lớp tập nhóm.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã HLV"],
+          ["member_id", "UUID", "UNIQUE, NOT NULL, FK", "Tài khoản đăng nhập của HLV"],
+          ["full_name", "VARCHAR(120)", "NOT NULL", "Tên huấn luyện viên"],
+          ["slug", "VARCHAR(120)", "UNIQUE, NOT NULL", "Đường dẫn SEO thân thiện"],
+          ["specialty", "VARCHAR(150)", "NULL", "Chuyên môn chính"]
+        ],
+        sampleHeaders: ["full_name", "trainer_login", "slug", "specialty"],
+        sampleRows: [
+          ["HLV Hoàng Nam", "nam@gymhub.vn", "hlv-hoang-nam", "HIIT & Cardio Đốt Mỡ"],
+          ["HLV Khánh Linh", "linh@gymhub.vn", "hlv-khanh-linh", "Pilates & Core"],
+          ["HLV Mai Hương", "huong@gymhub.vn", "hlv-mai-huong", "Yoga & Hồi phục"]
+        ]
+      },
+      class_types: {
+        desc: "Phân loại các bộ môn tập luyện tại phòng gym.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã loại lớp"],
+          ["name", "VARCHAR(100)", "UNIQUE, NOT NULL", "Tên bộ môn"],
+          ["slug", "VARCHAR(100)", "UNIQUE, NOT NULL", "Slug dùng cho URL API"],
+          ["description", "TEXT", "NULL", "Mô tả ngắn"]
+        ],
+        sampleHeaders: ["name", "slug", "description"],
+        sampleRows: [
+          ["HIIT Đốt Mỡ", "hiit-dot-mo", "Cường độ cao ngắt quãng 45 phút"],
+          ["Pilates Core", "pilates-core", "Tăng độ dẻo dai và sức mạnh cơ lõi"],
+          ["Yoga Cơ Bản", "yoga-co-ban", "Phù hợp người mới, giãn cơ và giảm stress"]
+        ]
+      },
+      class_sessions: {
+        desc: "Các buổi tập cụ thể được xếp lịch theo ngày giờ, phòng tập và giới hạn sĩ số (capacity).",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã buổi tập"],
+          ["class_type_id", "UUID", "FK -> class_types(id)", "Thuộc loại lớp nào"],
+          ["trainer_id", "UUID", "FK -> trainers(id)", "HLV giảng dạy"],
+          ["room_name", "VARCHAR(80)", "NOT NULL", "Phòng tập (Studio A, Cardio B...)"],
+          ["starts_at / ends_at", "TIMESTAMPTZ", "CHECK (ends_at > starts_at)", "Thời gian bắt đầu & kết thúc"],
+          ["capacity", "INT", "CHECK (> 0)", "Số chỗ tối đa của lớp"]
+        ],
+        sampleHeaders: ["class_name", "trainer_name", "room_name", "starts_at", "capacity"],
+        sampleRows: [
+          ["Yoga Cơ Bản", "HLV Mai Hương", "Phòng Studio A", "17/12 15:30", "15"],
+          ["HIIT Đốt Mỡ", "HLV Hoàng Nam", "Phòng Cardio B", "18/12 19:30", "2"],
+          ["Pilates Core", "HLV Khánh Linh", "Phòng Studio A", "19/12 15:30", "12"]
+        ]
+      },
+      bookings: {
+        desc: "Lưu lượt đặt chỗ của hội viên vào từng buổi tập, hỗ trợ cả trạng thái hàng chờ (Waitlisted) khi lớp đầy.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã đặt chỗ"],
+          ["session_id", "UUID", "FK -> class_sessions(id)", "Buổi tập được đặt"],
+          ["member_id", "UUID", "FK -> members(id)", "Hội viên đặt chỗ"],
+          ["status", "booking_status", "DEFAULT 'Booked'", "Booked / Waitlisted / CheckedIn / Cancelled / NoShow"],
+          ["(session_id, member_id)", "COMPOSITE", "UNIQUE", "Mỗi hội viên chỉ đặt 1 lần/buổi"]
+        ],
+        sampleHeaders: ["class_name", "full_name", "status"],
+        sampleRows: [
+          ["Yoga Cơ Bản", "Nguyễn Văn An", "CheckedIn"],
+          ["Yoga Cơ Bản", "Phạm Quốc Dũng", "NoShow"],
+          ["HIIT Đốt Mỡ", "Nguyễn Văn An", "Booked"],
+          ["HIIT Đốt Mỡ", "Trần Thị Bình", "Booked"],
+          ["HIIT Đốt Mỡ", "Võ Minh Hà", "Waitlisted"],
+          ["Pilates Core", "Trần Thị Bình", "Booked"],
+          ["Pilates Core", "Nguyễn Văn An", "Cancelled"]
+        ]
+      },
+      check_ins: {
+        desc: "Ghi nhận lịch sử quét mã QR động 60 giây tại quầy lễ tân khi hội viên tới tập.",
+        cols: [
+          ["id", "UUID", "PRIMARY KEY", "Mã lượt check-in"],
+          ["member_id", "UUID", "FK -> members(id)", "Hội viên quét mã"],
+          ["booking_id", "UUID", "UNIQUE, FK ghép với member_id", "Mỗi booking chỉ điểm danh một lần, đúng hội viên. NULL khi tập tự do."],
+          ["checked_in_at", "TIMESTAMPTZ", "DEFAULT NOW()", "Thời điểm quét QR"],
+          ["qr_token", "VARCHAR(120)", "NOT NULL", "Chuỗi token QR đã xác thực"]
+        ],
+        sampleHeaders: ["full_name", "class_name", "checked_in_at", "qr_token"],
+        sampleRows: [
+          ["Nguyễn Văn An", "Yoga Cơ Bản", "17/12 15:25", "QR-DEMO-AN-20261217-01"]
+        ]
+      }
+    };
+
+    function renderTableTabs() {
+      const container = document.getElementById("tableTabs");
+      const names = Object.keys(tablesData);
+      names.forEach((name, i) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (i === 0 ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => selectTable(name, btn);
+        container.appendChild(btn);
+      });
+      selectTable(names[0], container.firstChild);
+    }
+
+    function selectTable(name, activeBtn) {
+      document.querySelectorAll("#tableTabs .tab-btn").forEach(b => b.classList.remove("active"));
+      activeBtn.classList.add("active");
+      const info = tablesData[name];
+      document.getElementById("tableDesc").textContent = info.desc;
+      document.getElementById("sampleTableName").textContent = name;
+
+      document.getElementById("schemaBody").innerHTML = info.cols.map(c => `
+        <tr>
+          <td><code>${c[0]}</code></td>
+          <td><code>${c[1]}</code></td>
+          <td><span class="pill pill-blue">${c[2]}</span></td>
+          <td>${c[3]}</td>
+        </tr>
+      `).join("");
+
+      const sTable = document.getElementById("sampleTable");
+      sTable.innerHTML = `
+        <thead><tr>${info.sampleHeaders.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${info.sampleRows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      `;
+    }
+
+    // Simulated Queries Data
+    const demoQueries = [
+      {
+        label: "1. Lịch lớp & Hàng chờ",
+        title: "GET /api/sessions — Đếm số chỗ đã đặt & hàng chờ bằng FILTER (PostgreSQL)",
+        sql: `SELECT
+    ct.name AS class_name,
+    t.full_name AS trainer_name,
+    cs.room_name,
+    TO_CHAR(cs.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS starts_at,
+    cs.capacity,
+    COUNT(b.id) FILTER (WHERE b.status IN ('Booked', 'CheckedIn')) AS booked_count,
+    COUNT(b.id) FILTER (WHERE b.status = 'Waitlisted') AS waitlist_count
+FROM class_sessions cs
+JOIN class_types ct ON ct.id = cs.class_type_id
+JOIN trainers t     ON t.id = cs.trainer_id
+LEFT JOIN bookings b ON b.session_id = cs.id
+GROUP BY cs.id, ct.name, t.full_name, cs.room_name, cs.starts_at, cs.capacity
+ORDER BY cs.starts_at;`,
+        headers: ["class_name", "trainer_name", "room_name", "starts_at", "capacity", "booked_count", "waitlist_count"],
+        rows: [
+          ["Yoga Cơ Bản", "HLV Mai Hương", "Phòng Studio A", "17/12 15:30", "15", "1", "0"],
+          ["HIIT Đốt Mỡ", "HLV Hoàng Nam", "Phòng Cardio B", "18/12 19:30", "2", "2", "1"],
+          ["Pilates Core", "HLV Khánh Linh", "Phòng Studio A", "19/12 15:30", "12", "1", "0"]
+        ]
+      },
+      {
+        label: "2. Trạng thái gói tập",
+        title: "GET /api/admin/memberships — Kiểm tra gói Active / Pending / Expired",
+        sql: `SELECT
+    m.full_name,
+    m.email,
+    mp.name AS plan_name,
+    ms.final_price,
+    ms.status,
+    ms.start_date,
+    ms.end_date
+FROM members m
+LEFT JOIN memberships ms ON ms.member_id = m.id
+LEFT JOIN membership_plans mp ON mp.id = ms.plan_id
+WHERE m.role = 'Member'
+ORDER BY m.email;`,
+        headers: ["full_name", "email", "plan_name", "final_price", "status", "start_date", "end_date"],
+        rows: [
+          ["Nguyễn Văn An", "an.nguyen@gymhub.vn", "Gói 1 Tháng Cơ Bản", "400000", "Active", "2026-12-13", "2027-01-11"],
+          ["Trần Thị Bình", "binh.tran@gymhub.vn", "Gói 3 Tháng Tiết Kiệm", "1350000", "Active", "2026-12-08", "2027-03-07"],
+          ["Lê Minh Chi", "chi.le@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "PendingPayment", "2026-12-18", "2027-01-16"],
+          ["Phạm Quốc Dũng", "dung.pham@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "Expired", "2026-11-18", "2026-12-17"],
+          ["Võ Minh Hà", "ha.vo@gymhub.vn", "Gói 1 Tháng Cơ Bản", "500000", "Active", "2026-12-10", "2027-01-08"]
+        ]
+      },
+      {
+        label: "3. Báo cáo điểm danh",
+        title: "GET /api/admin/reports/attendance — Tỷ lệ Check-in & NoShow theo bộ môn",
+        sql: `SELECT
+    ct.name AS class_type,
+    COUNT(DISTINCT cs.id) AS total_sessions,
+    COUNT(b.id) FILTER (WHERE b.status IN ('Booked', 'CheckedIn', 'NoShow')) AS total_booked,
+    COUNT(b.id) FILTER (WHERE b.status = 'CheckedIn') AS checked_in,
+    COUNT(b.id) FILTER (WHERE b.status = 'NoShow') AS no_show,
+    ROUND(100.0 * COUNT(b.id) FILTER (WHERE b.status = 'CheckedIn')
+        / NULLIF(COUNT(b.id) FILTER (WHERE b.status IN ('CheckedIn', 'NoShow')), 0), 2) AS attendance_pct
+FROM class_types ct
+LEFT JOIN class_sessions cs ON cs.class_type_id = ct.id
+LEFT JOIN bookings b ON b.session_id = cs.id
+GROUP BY ct.id, ct.name
+ORDER BY ct.slug;`,
+        headers: ["class_type", "total_sessions", "total_booked", "checked_in", "no_show", "attendance_pct"],
+        rows: [
+          ["HIIT Đốt Mỡ", "1", "2", "0", "0", "NULL"],
+          ["Pilates Core", "1", "1", "0", "0", "NULL"],
+          ["Yoga Cơ Bản", "1", "2", "1", "1", "50.00"]
+        ]
+      }
+    ];
+
+    function renderQueryTabs() {
+      const container = document.getElementById("queryTabs");
+      demoQueries.forEach((q, i) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (i === 0 ? " active" : "");
+        btn.textContent = q.label;
+        btn.onclick = () => selectQuery(i, btn);
+        container.appendChild(btn);
+      });
+      selectQuery(0, container.firstChild);
+    }
+
+    function selectQuery(idx, activeBtn) {
+      document.querySelectorAll("#queryTabs .tab-btn").forEach(b => b.classList.remove("active"));
+      activeBtn.classList.add("active");
+      const q = demoQueries[idx];
+      document.getElementById("queryTitle").textContent = q.title;
+      document.getElementById("queryCode").textContent = q.sql;
+      document.getElementById("queryResultTable").innerHTML = `
+        <thead><tr>${q.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${q.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      `;
+    }
+
+    // Active TOC highlight on scroll
+    const sections = document.querySelectorAll("section[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+    window.addEventListener("scroll", () => {
+      let current = sections[0].id;
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+      });
+    });
+
+    tocLinks.forEach(a => {
+      a.addEventListener("click", () => {
+        if (window.innerWidth <= 900) toggleSidebar();
+      });
+    });
+
+    renderTableTabs();
+    renderQueryTabs();
+  </script>
+</body>
+</html>

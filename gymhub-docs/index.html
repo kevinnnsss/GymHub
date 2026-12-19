@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymHub – Sơ đồ Use Case (Đồng bộ API & Nghiệp vụ)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent-green: #059669;
+      --accent-green-bg: #ecfdf5;
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fffbeb;
+      --accent-purple: #7c3aed;
+      --accent-purple-bg: #f5f3ff;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-light: #1e3a8a33;
+      --accent-green: #34d399;
+      --accent-green-bg: #064e3b44;
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: #78350f44;
+      --accent-purple: #a78bfa;
+      --accent-purple-bg: #4c1d9544;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .header h1 { font-size: 1.45rem; font-weight: 800; }
+    .header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+
+    .legend {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .line-solid { width: 26px; height: 2px; background: var(--text); display: inline-block; }
+    .line-dashed { width: 26px; border-top: 2px dashed var(--primary); display: inline-block; }
+    .line-extend { width: 26px; border-top: 2px dashed var(--accent-amber); display: inline-block; }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+    .diagram-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 6px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .diagram-toolbar span { font-size: 0.84rem; color: var(--muted); }
+
+    svg {
+      width: 100%;
+      min-width: 1150px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .sys-box { fill: var(--bg); stroke: var(--border); stroke-width: 2; rx: 18; }
+    .sys-title { fill: var(--text); font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+    .group-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; stroke-dasharray: 5 4; rx: 12; }
+    .group-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    .uc-node { cursor: pointer; transition: filter 0.15s ease; }
+    .uc-node:hover { filter: brightness(0.95); }
+    .uc-ellipse { stroke-width: 1.8; }
+    .uc-text { font-size: 12.2px; font-weight: 700; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+    .uc-sub { font-size: 10.2px; fill: var(--muted); text-anchor: middle; font-family: ui-monospace, Consolas, monospace; }
+
+    .uc-common { fill: var(--surface-2); stroke: #64748b; }
+    .uc-member { fill: var(--primary-light); stroke: var(--primary); }
+    .uc-trainer { fill: var(--accent-purple-bg); stroke: var(--accent-purple); }
+    .uc-admin { fill: var(--accent-green-bg); stroke: var(--accent-green); }
+    .uc-helper { fill: var(--accent-amber-bg); stroke: var(--accent-amber); stroke-dasharray: 4 3; }
+
+    .actor-text { font-size: 13px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+    .actor-sub { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+    .stick { stroke: var(--text); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    .assoc { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .inc-line { stroke: var(--primary); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+    .ext-line { stroke: var(--accent-amber); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+    .rel-label { font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+
+    .section-title { font-size: 1.18rem; font-weight: 700; margin-bottom: 14px; }
+    .uc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+      gap: 16px;
+    }
+    .uc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .uc-card.highlight { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); transform: translateY(-2px); }
+    .uc-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .uc-card-title { font-weight: 700; font-size: 0.98rem; }
+    .badge { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .b-member { background: var(--primary-light); color: var(--primary); }
+    .b-admin { background: var(--accent-green-bg); color: var(--accent-green); }
+    .b-trainer { background: var(--accent-purple-bg); color: var(--accent-purple); }
+    .b-all { background: var(--surface-2); color: var(--muted); }
+    .uc-card ul { padding-left: 18px; font-size: 0.87rem; color: var(--muted); }
+    .uc-card li { margin-bottom: 4px; }
+    .uc-card strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .api-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .api-link:hover { text-decoration: underline; }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      .actions, .diagram-toolbar { display: none; }
+      .diagram-card, .uc-card, .header, .legend { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>💪 Sơ đồ Use Case — Hệ thống GymHub (Chuẩn UML &amp; Đồng bộ API)</h1>
+        <p>Ánh xạ trực tiếp 3 vai trò, 6 quy tắc nghiệp vụ (QT1–QT6) và 15 luồng API GET/POST</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="gymhub-api-flows.html">🔌 Mở tài liệu Chi tiết API</a>
+        <button class="btn" onclick="toggleTheme()">🌙 Đổi giao diện</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ In / Xuất PDF</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background: var(--primary)"></span> Hội viên (Member)</div>
+      <div class="legend-item"><span class="dot" style="background: var(--accent-purple)"></span> HLV (Trainer)</div>
+      <div class="legend-item"><span class="dot" style="background: var(--accent-green)"></span> Admin / Lễ tân</div>
+      <div class="legend-item"><span class="dot" style="background: var(--accent-amber)"></span> Quy tắc / Mở rộng / Hệ thống</div>
+      <div class="legend-item"><span class="line-solid"></span> Tương tác trực tiếp</div>
+      <div class="legend-item"><span class="line-dashed"></span> «include»</div>
+      <div class="legend-item"><span class="line-extend"></span> «extend»</div>
+    </div>
+
+    <!-- UML SVG Diagram -->
+    <div class="diagram-card">
+      <div class="diagram-toolbar">
+        <strong>Sơ đồ Use Case Tổng quan (gắn kèm Endpoint API tương ứng)</strong>
+        <span>💡 Bấm vào từng Oval để xem đặc tả &amp; mở luồng API chi tiết</span>
+      </div>
+
+      <svg viewBox="0 0 1360 1090" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-inc" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,1 L8,4.5 L0,8" fill="none" stroke="var(--primary)" stroke-width="1.5" />
+          </marker>
+          <marker id="arrow-ext" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,1 L8,4.5 L0,8" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" />
+          </marker>
+        </defs>
+
+        <!-- System Boundary -->
+        <rect class="sys-box" x="205" y="18" width="950" height="1055" />
+        <text class="sys-title" x="680" y="45" text-anchor="middle">HỆ THỐNG GYMHUB (GET / POST API)</text>
+
+        <!-- 4 Functional Groups -->
+        <rect class="group-box" x="228" y="62" width="904" height="118" />
+        <text class="group-label" x="245" y="81" fill="#64748b">1. Xác thực &amp; Tra cứu công khai</text>
+
+        <rect class="group-box" x="228" y="195" width="904" height="415" />
+        <text class="group-label" x="245" y="215" fill="var(--primary)">2. Nghiệp vụ Hội viên (Member)</text>
+
+        <rect class="group-box" x="228" y="625" width="904" height="150" />
+        <text class="group-label" x="245" y="645" fill="var(--accent-purple)">3. Giảng dạy (Trainer)</text>
+
+        <rect class="group-box" x="228" y="790" width="904" height="270" />
+        <text class="group-label" x="245" y="810" fill="var(--accent-green)">4. Quản trị &amp; Lễ tân (Admin)</text>
+
+        <!-- ==================== ACTORS ==================== -->
+        <!-- Member -->
+        <g transform="translate(88, 360)">
+          <circle class="stick" cx="0" cy="-28" r="13" />
+          <line class="stick" x1="0" y1="-15" x2="0" y2="16" />
+          <line class="stick" x1="-18" y1="-4" x2="18" y2="-4" />
+          <line class="stick" x1="0" y1="16" x2="-15" y2="38" />
+          <line class="stick" x1="0" y1="16" x2="15" y2="38" />
+          <text class="actor-text" x="0" y="58">Member</text>
+          <text class="actor-sub" x="0" y="74">(Hội viên)</text>
+        </g>
+
+        <!-- Trainer -->
+        <g transform="translate(88, 700)">
+          <circle class="stick" cx="0" cy="-28" r="13" />
+          <line class="stick" x1="0" y1="-15" x2="0" y2="16" />
+          <line class="stick" x1="-18" y1="-4" x2="18" y2="-4" />
+          <line class="stick" x1="0" y1="16" x2="-15" y2="38" />
+          <line class="stick" x1="0" y1="16" x2="15" y2="38" />
+          <text class="actor-text" x="0" y="58">Trainer</text>
+          <text class="actor-sub" x="0" y="74">(HLV)</text>
+        </g>
+
+        <!-- Kafka Worker -->
+        <g transform="translate(1265, 500)">
+          <rect x="-44" y="-26" width="88" height="52" rx="10" fill="var(--accent-amber-bg)" stroke="var(--accent-amber)" stroke-width="2" />
+          <text class="actor-text" x="0" y="-4">Kafka</text>
+          <text class="actor-text" x="0" y="13">Worker</text>
+          <text class="actor-sub" x="0" y="44">(Gửi Email)</text>
+        </g>
+
+        <!-- Admin -->
+        <g transform="translate(1265, 915)">
+          <circle class="stick" cx="0" cy="-28" r="13" />
+          <line class="stick" x1="0" y1="-15" x2="0" y2="16" />
+          <line class="stick" x1="-18" y1="-4" x2="18" y2="-4" />
+          <line class="stick" x1="0" y1="16" x2="-15" y2="38" />
+          <line class="stick" x1="0" y1="16" x2="15" y2="38" />
+          <text class="actor-text" x="0" y="58">Admin</text>
+          <text class="actor-sub" x="0" y="74">(Kiêm Lễ tân)</text>
+        </g>
+
+        <!-- ==================== ASSOCIATIONS ==================== -->
+        <!-- UC-01a Perimeter Routing -->
+        <polyline class="assoc" points="88,315 88,125 260,125" />
+        <polyline class="assoc" points="68,700 36,700 36,112 260,112" />
+        <polyline class="assoc" points="1285,870 1325,870 1325,112 645,112 645,86 452,86 452,96" />
+
+        <!-- Member Associations -->
+        <line class="assoc" x1="118" y1="340" x2="260" y2="255" />
+        <line class="assoc" x1="118" y1="350" x2="260" y2="322" />
+        <line class="assoc" x1="118" y1="362" x2="260" y2="395" />
+        <line class="assoc" x1="118" y1="376" x2="260" y2="500" />
+        <line class="assoc" x1="118" y1="390" x2="260" y2="568" />
+
+        <!-- Trainer Associations -->
+        <line class="assoc" x1="118" y1="688" x2="275" y2="675" />
+        <line class="assoc" x1="118" y1="712" x2="275" y2="738" />
+
+        <!-- Worker Association -->
+        <line class="assoc" x1="1221" y1="500" x2="1095" y2="500" />
+
+        <!-- Admin Associations -->
+        <line class="assoc" x1="1235" y1="890" x2="1080" y2="838" />
+        <line class="assoc" x1="1235" y1="905" x2="1080" y2="898" />
+        <line class="assoc" x1="1235" y1="920" x2="1080" y2="962" />
+        <line class="assoc" x1="1235" y1="935" x2="1080" y2="1022" />
+
+        <!-- ==================== INCLUDE & EXTEND ==================== -->
+        <!-- UC-04 include UC-01b (xem lịch) -->
+        <polyline class="inc-line" points="622,380 680,380 680,128 730,128" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="720" y="185" fill="var(--primary)">«include»</text>
+
+        <!-- UC-02 include Strategy/Factory -->
+        <line class="inc-line" x1="622" y1="255" x2="730" y2="255" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="676" y="247" fill="var(--primary)">«include»</text>
+
+        <!-- UC-04 include QT1,3,5 -->
+        <line class="inc-line" x1="622" y1="395" x2="730" y2="375" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="676" y="375" fill="var(--primary)">«include»</text>
+
+        <!-- Waitlist extend UC-04 -->
+        <line class="ext-line" x1="730" y1="435" x2="620" y2="408" marker-end="url(#arrow-ext)" />
+        <text class="rel-label" x="680" y="445" fill="var(--accent-amber)">«extend» (đủ chỗ QT2)</text>
+
+        <!-- UC-05 include Observer/Kafka -->
+        <line class="inc-line" x1="622" y1="500" x2="720" y2="500" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="671" y="492" fill="var(--primary)">«include»</text>
+
+        <!-- UC-08 include NoShow -->
+        <line class="inc-line" x1="600" y1="738" x2="730" y2="738" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="665" y="730" fill="var(--primary)">«include»</text>
+
+        <!-- UC-10 include Redis GETDEL -->
+        <line class="inc-line" x1="680" y1="898" x2="605" y2="898" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="642" y="890" fill="var(--primary)">«include»</text>
+
+        <!-- UC-11 include QT3 + Cache -->
+        <line class="inc-line" x1="680" y1="962" x2="605" y2="962" marker-end="url(#arrow-inc)" />
+        <text class="rel-label" x="642" y="954" fill="var(--primary)">«include»</text>
+
+        <!-- ==================== USE CASES (OVALS) ==================== -->
+        <!-- 1. Auth & Public -->
+        <g class="uc-node" onclick="focusUC('uc01a')">
+          <ellipse class="uc-ellipse uc-common" cx="442" cy="122" rx="182" ry="26" />
+          <text class="uc-text" x="442" y="115">UC-01a: Đăng ký / Đăng nhập / Refresh</text>
+          <text class="uc-sub" x="442" y="133">POST /api/auth/register, /login, /refresh</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc01b')">
+          <ellipse class="uc-ellipse uc-common" cx="910" cy="122" rx="180" ry="26" />
+          <text class="uc-text" x="910" y="115">UC-01b: Xem loại lớp &amp; Lịch học</text>
+          <text class="uc-sub" x="910" y="133">GET /api/class-types/{slug}, /api/sessions</text>
+        </g>
+
+        <!-- 2. Member -->
+        <g class="uc-node" onclick="focusUC('uc02')">
+          <ellipse class="uc-ellipse uc-member" cx="442" cy="255" rx="180" ry="25" />
+          <text class="uc-text" x="442" y="249">UC-02: Mua gói tập</text>
+          <text class="uc-sub" x="442" y="266">POST /api/memberships (PendingPayment)</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc02')">
+          <ellipse class="uc-ellipse uc-helper" cx="910" cy="255" rx="175" ry="24" />
+          <text class="uc-text" x="910" y="255">Tính giá (Strategy) &amp; Factory</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc03')">
+          <ellipse class="uc-ellipse uc-member" cx="442" cy="322" rx="180" ry="24" />
+          <text class="uc-text" x="442" y="316">UC-03: Xem lịch sử đặt &amp; Gói của tôi</text>
+          <text class="uc-sub" x="442" y="333">GET /api/me/bookings, /memberships</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc04')">
+          <ellipse class="uc-ellipse uc-member" cx="442" cy="395" rx="180" ry="26" />
+          <text class="uc-text" x="442" y="388">UC-04: Đặt chỗ buổi lớp</text>
+          <text class="uc-sub" x="442" y="406">POST /api/sessions/{id}/bookings</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc04')">
+          <ellipse class="uc-ellipse uc-helper" cx="910" cy="372" rx="175" ry="23" />
+          <text class="uc-text" x="910" y="372">Kiểm tra QT1, QT3, QT5 &amp; Khóa dòng</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc04')">
+          <ellipse class="uc-ellipse uc-helper" cx="910" cy="435" rx="175" ry="23" />
+          <text class="uc-text" x="910" y="435">Vào hàng chờ (WaitlistEntry)</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc05')">
+          <ellipse class="uc-ellipse uc-member" cx="442" cy="500" rx="180" ry="26" />
+          <text class="uc-text" x="442" y="493">UC-05: Hủy đặt chỗ (≥ 2h QT4)</text>
+          <text class="uc-sub" x="442" y="511">POST /api/bookings/{id}/cancel</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc05')">
+          <ellipse class="uc-ellipse uc-helper" cx="908" cy="500" rx="187" ry="26" />
+          <text class="uc-text" x="908" y="493">Đôn hàng chờ &amp; Gửi Email</text>
+          <text class="uc-sub" x="908" y="511">Observer (BookingCancelled) + Kafka</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc06')">
+          <ellipse class="uc-ellipse uc-member" cx="442" cy="568" rx="180" ry="25" />
+          <text class="uc-text" x="442" y="562">UC-06: Tạo mã QR động 60s</text>
+          <text class="uc-sub" x="442" y="579">GET /api/me/entry-qr (Redis TTL 60s)</text>
+        </g>
+
+        <!-- 3. Trainer -->
+        <g class="uc-node" onclick="focusUC('uc07')">
+          <ellipse class="uc-ellipse uc-trainer" cx="438" cy="675" rx="162" ry="23" />
+          <text class="uc-text" x="438" y="675">UC-07: Xem lịch dạy &amp; DS học viên</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc08')">
+          <ellipse class="uc-ellipse uc-trainer" cx="438" cy="738" rx="162" ry="23" />
+          <text class="uc-text" x="438" y="738">UC-08: Kết thúc buổi lớp</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc08')">
+          <ellipse class="uc-ellipse uc-helper" cx="910" cy="738" rx="175" ry="24" />
+          <text class="uc-text" x="910" y="732">Chốt NoShow &amp; Khóa 7 ngày</text>
+          <text class="uc-sub" x="910" y="749">Vắng 3 lần / 30 ngày (QT5)</text>
+        </g>
+
+        <!-- 4. Admin -->
+        <g class="uc-node" onclick="focusUC('uc09')">
+          <ellipse class="uc-ellipse uc-admin" cx="880" cy="838" rx="200" ry="24" />
+          <text class="uc-text" x="880" y="832">UC-09: Xác nhận thanh toán gói</text>
+          <text class="uc-sub" x="880" y="849">POST /api/memberships/{id}/confirm-payment</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc10')">
+          <ellipse class="uc-ellipse uc-admin" cx="880" cy="898" rx="200" ry="24" />
+          <text class="uc-text" x="880" y="892">UC-10: Quét QR Check-in tại quầy</text>
+          <text class="uc-sub" x="880" y="909">POST /api/check-ins</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc10')">
+          <ellipse class="uc-ellipse uc-helper" cx="430" cy="898" rx="175" ry="24" />
+          <text class="uc-text" x="430" y="892">Redis GETDEL (1 lần)</text>
+          <text class="uc-sub" x="430" y="909">Kiểm gói Active (QT1) &amp; ±15p (QT6)</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc11')">
+          <ellipse class="uc-ellipse uc-admin" cx="880" cy="962" rx="200" ry="25" />
+          <text class="uc-text" x="880" y="955">UC-11: Tạo &amp; Cập nhật buổi lớp</text>
+          <text class="uc-sub" x="880" y="973">POST /api/admin/sessions &amp; /{id}/update</text>
+        </g>
+        <g class="uc-node" onclick="focusUC('uc11')">
+          <ellipse class="uc-ellipse uc-helper" cx="430" cy="962" rx="175" ry="24" />
+          <text class="uc-text" x="430" y="956">Kiểm tra trùng lịch HLV (QT3)</text>
+          <text class="uc-sub" x="430" y="973">&amp; Xóa Redis Cache /api/sessions</text>
+        </g>
+
+        <g class="uc-node" onclick="focusUC('uc12')">
+          <ellipse class="uc-ellipse uc-admin" cx="880" cy="1024" rx="200" ry="24" />
+          <text class="uc-text" x="880" y="1018">UC-12: Xem báo cáo thống kê lớp</text>
+          <text class="uc-sub" x="880" y="1035">GET /api/admin/reports/attendance</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Detail Cards -->
+    <div class="section-title">📋 Bảng ánh xạ Use Case ↔ Luồng API Chi tiết</div>
+    <div class="uc-grid">
+      <div class="uc-card" id="uc01a">
+        <div class="uc-card-head"><div class="uc-card-title">UC-01a: Đăng ký / Đăng nhập / Refresh Token</div><span class="badge b-all">Tất cả</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/auth/register</code>, <code>/login</code>, <code>/refresh</code>.</li>
+          <li><strong>Luồng:</strong> Argon2id, Rate limit 5 lần/phút, cấp JWT 15p + Cookie <code>HttpOnly</code> 7 ngày.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#auth-login">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc01b">
+        <div class="uc-card-head"><div class="uc-card-title">UC-01b: Xem loại lớp &amp; Lịch buổi lớp</div><span class="badge b-all">Công khai</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>GET /api/class-types/{slug}</code>, <code>GET /api/sessions?from=&amp;to=...</code>.</li>
+          <li><strong>Luồng:</strong> Đọc từ Redis Cache (Cache-Aside), sai slug trả <code>404</code>.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#sessions-list">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc02">
+        <div class="uc-card-head"><div class="uc-card-title">UC-02: Mua gói tập</div><span class="badge b-member">Member</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/memberships</code>.</li>
+          <li><strong>Luồng:</strong> <code>IPricingStrategy</code> tính giá + <code>MembershipFactory</code> tạo gói <code>PendingPayment</code>.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#memberships-buy">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc03">
+        <div class="uc-card-head"><div class="uc-card-title">UC-03: Xem lịch sử đặt &amp; Gói của tôi</div><span class="badge b-member">Member</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>GET /api/me/bookings</code>, <code>GET /api/me/memberships</code>.</li>
+          <li><strong>Luồng:</strong> Lấy <code>memberId</code> từ JWT, trả lịch sử đặt chỗ &amp; trạng thái gói.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#me-history">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc04">
+        <div class="uc-card-head"><div class="uc-card-title">UC-04: Đặt chỗ buổi lớp &amp; Hàng chờ</div><span class="badge b-member">Member</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/sessions/{id}/bookings</code>.</li>
+          <li><strong>Luồng:</strong> Khóa dòng DB chống trùng chỗ, kiểm <code>QT1, QT2, QT3, QT5</code>; hết chỗ → <code>Waitlisted</code>; còn chỗ → <code>Booked</code> + Kafka email.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#bookings-create">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc05">
+        <div class="uc-card-head"><div class="uc-card-title">UC-05: Hủy đặt chỗ &amp; Đôn hàng chờ</div><span class="badge b-member">Member + Worker</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/bookings/{id}/cancel</code>.</li>
+          <li><strong>Luồng:</strong> Kiểm <code>QT4</code> (trước ≥ 2h → lỗi <code>400</code>). Phát <code>BookingCancelled</code> (Observer) đôn người đầu hàng chờ + Kafka gửi email.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#bookings-cancel">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc06">
+        <div class="uc-card-head"><div class="uc-card-title">UC-06: Tạo mã QR động 60 giây</div><span class="badge b-member">Member</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>GET /api/me/entry-qr</code>.</li>
+          <li><strong>Luồng:</strong> Sinh token 32 byte lưu Redis <code>TTL = 60s</code>, FE đếm ngược tự đổi mã.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#me-entry-qr">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc07">
+        <div class="uc-card-head"><div class="uc-card-title">UC-07: Xem lịch dạy &amp; DS học viên</div><span class="badge b-trainer">Trainer</span></div>
+        <ul>
+          <li><strong>Luồng:</strong> HLV xem các buổi lớp được phân công và danh sách học viên đã đặt chỗ.</li>
+        </ul>
+      </div>
+
+      <div class="uc-card" id="uc08">
+        <div class="uc-card-head"><div class="uc-card-title">UC-08: Kết thúc buổi lớp &amp; Chốt NoShow</div><span class="badge b-trainer">Trainer</span></div>
+        <ul>
+          <li><strong>Luồng:</strong> Đánh dấu <code>NoShow</code> cho học viên không check-in; đủ 3 lần/30 ngày → khóa đặt 7 ngày (<code>QT5</code>).</li>
+        </ul>
+      </div>
+
+      <div class="uc-card" id="uc09">
+        <div class="uc-card-head"><div class="uc-card-title">UC-09: Xác nhận thanh toán gói</div><span class="badge b-admin">Admin</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/memberships/{id}/confirm-payment</code>.</li>
+          <li><strong>Luồng:</strong> Kích hoạt gói từ <code>PendingPayment</code> → <code>Active</code>.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#memberships-confirm">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc10">
+        <div class="uc-card-head"><div class="uc-card-title">UC-10: Quét QR Check-in tại quầy</div><span class="badge b-admin">Admin</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/check-ins</code>.</li>
+          <li><strong>Luồng:</strong> Redis <code>GETDEL</code> (1 lần, lỗi <code>410</code>), kiểm gói <code>Active</code> (<code>QT1</code>) và booking trong <code>±15 phút</code> (<code>QT6</code>).</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#check-ins">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc11">
+        <div class="uc-card-head"><div class="uc-card-title">UC-11: Tạo &amp; Cập nhật buổi lớp</div><span class="badge b-admin">Admin</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>POST /api/admin/sessions</code> &amp; <code>POST /api/admin/sessions/{id}/update</code>.</li>
+          <li><strong>Luồng:</strong> Kiểm tra trùng lịch HLV (<code>QT3</code> → <code>409</code>), lưu PostgreSQL và xóa Redis Cache lịch lớp.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#admin-sessions-update">Xem chi tiết luồng API →</a>
+      </div>
+
+      <div class="uc-card" id="uc12">
+        <div class="uc-card-head"><div class="uc-card-title">UC-12: Xem báo cáo thống kê lớp</div><span class="badge b-admin">Admin</span></div>
+        <ul>
+          <li><strong>API:</strong> <code>GET /api/admin/reports/attendance</code>.</li>
+          <li><strong>Luồng:</strong> SQL <code>JOIN</code> + <code>GROUP BY</code> thống kê tỷ lệ lấp đầy &amp; chuyên cần.</li>
+        </ul>
+        <a class="api-link" href="gymhub-api-flows.html#admin-reports">Xem chi tiết luồng API →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function focusUC(id) {
+      document.querySelectorAll(".uc-card").forEach(el => el.classList.remove("highlight"));
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  </script>
+</body>
+</html>

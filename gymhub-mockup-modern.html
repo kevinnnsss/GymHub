@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-accent="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymHub · Modern UI Mockup (shadcn + MUI + AntD + Chakra + RSuite + DThU)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       Hybrid Modern Design System:
+       - shadcn/ui: Zinc neutral palette, 1px hairline borders, clean focus rings
+       - MUI: Subtle surface elevation & tactile hover depth
+       - Ant Design: High-clarity data tables, KPI stats, segmented controls
+       - Chakra UI: Generous spacing, accessible soft pills & vibrant gradients
+       - React Suite: Status dots, compact badges, enterprise sidebar nav
+       - DThU Kit: Vietnamese e-service clarity, Ctrl+K & Light/Dark token parity
+       ========================================================================= */
+    :root {
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      /* Light Surface Tokens (shadcn/ui Zinc) */
+      --bg: #f8f9fb;
+      --bg-subtle: #f1f3f7;
+      --surface: #ffffff;
+      --surface-hover: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+
+      /* Default Accent: Indigo + Emerald */
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-2: #06b6d4;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-border: rgba(79, 70, 229, 0.24);
+      --accent-fg: #ffffff;
+
+      /* Semantic */
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.11);
+      --success-text: #047857;
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.13);
+      --warning-text: #b45309;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.11);
+      --danger-text: #b91c1c;
+
+      /* Elevation (MUI-inspired soft layered shadows) */
+      --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+      --shadow-sm: 0 1px 3px rgba(9, 9, 11, 0.05), 0 4px 12px rgba(9, 9, 11, 0.03);
+      --shadow-md: 0 4px 6px -1px rgba(9, 9, 11, 0.06), 0 12px 28px -4px rgba(9, 9, 11, 0.08);
+      --shadow-glow: 0 8px 24px -6px rgba(79, 70, 229, 0.28);
+    }
+
+    [data-accent="emerald"] {
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --accent-border: rgba(5, 150, 105, 0.25);
+      --shadow-glow: 0 8px 24px -6px rgba(5, 150, 105, 0.28);
+    }
+
+    [data-accent="ocean"] {
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.25);
+      --shadow-glow: 0 8px 24px -6px rgba(2, 132, 199, 0.28);
+    }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --bg-subtle: #111114;
+      --surface: #141418;
+      --surface-hover: #1d1d22;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --accent-2: #22d3ee;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.3);
+      --accent-fg: #09090b;
+
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --success-text: #34d399;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --warning-text: #fbbf24;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --danger-text: #f87171;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.6);
+      --shadow-glow: 0 8px 28px -6px rgba(129, 140, 248, 0.35);
+    }
+
+    [data-theme="dark"][data-accent="emerald"] {
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --accent-2: #2dd4bf;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-border: rgba(52, 211, 153, 0.3);
+      --shadow-glow: 0 8px 28px -6px rgba(52, 211, 153, 0.32);
+    }
+
+    [data-theme="dark"][data-accent="ocean"] {
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-2: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.3);
+      --shadow-glow: 0 8px 28px -6px rgba(56, 189, 248, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; }
+    svg.ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    svg.ic-sm { width: 14px; height: 14px; }
+    svg.ic-lg { width: 20px; height: 20px; }
+
+    /* =========================================================================
+       Sidebar (shadcn/ui + React Suite sleek rail)
+       ========================================================================= */
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 16px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-section { margin-top: 8px; }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      padding: 8px 10px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+    .nav-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .nav-btn.active .nav-pill {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    /* Sidebar Footer: Palette Switcher & Design System Credit */
+    .sidebar-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .theme-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .theme-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .swatches { display: flex; gap: 8px; align-items: center; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-full);
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { border-color: var(--text); transform: scale(1.08); }
+    .kit-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .kit-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       Main Column + Sticky Glass Header
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 62px;
+      padding: 0 26px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mobile-toggle { display: none; }
+
+    /* Ant Design / shadcn Segmented Role Switcher */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+    .seg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); opacity: 0.45; }
+    .seg-btn.active .seg-dot { background: var(--accent); opacity: 1; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .cmd-trigger {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12.5px;
+      min-width: 210px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+    .profile-pill {
+      height: 36px;
+      padding: 3px 12px 3px 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: border-color 0.15s;
+    }
+    .profile-pill:hover { border-color: var(--accent); }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Content Container */
+    .content {
+      padding: 26px 28px 48px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Page Heading */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .page-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 8px;
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+    }
+    .page-sub {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+    .head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* =========================================================================
+       Buttons (shadcn/ui + Chakra tactile polish)
+       ========================================================================= */
+    .btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+      box-shadow: var(--shadow-glow);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .btn-success:hover { opacity: 0.92; }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .btn-danger-soft:hover { background: var(--danger); color: #fff; }
+    .btn-warning-soft {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .btn-warning-soft:hover { background: var(--warning); color: #fff; }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+    /* Badges (React Suite status dot + Chakra soft pill) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+    .b-success { background: var(--success-soft); color: var(--success-text); }
+    .b-warning { background: var(--warning-soft); color: var(--warning-text); }
+    .b-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .b-neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* =========================================================================
+       Cards & Bento Grids
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 20px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .bento-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 20px; }
+
+    /* Digital Membership Pass Banner (Apple Wallet / Modern Fitness SaaS) */
+    .pass-banner {
+      border-radius: var(--radius-xl);
+      padding: 22px 26px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.35), transparent 45%),
+        radial-gradient(circle at 12% 95%, rgba(99, 102, 241, 0.45), transparent 50%),
+        linear-gradient(125deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #ffffff;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .pass-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+    .pass-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+    .pass-meta strong { color: #ffffff; }
+    .pass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pass-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-glass {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(8px);
+      transition: background 0.15s;
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-white {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: none;
+      color: #09090b;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s;
+    }
+    .btn-white:hover { transform: translateY(-1px); }
+
+    /* KPI Card (Ant Design + shadcn/ui) */
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-val { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; }
+    .kpi-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+
+    /* Progress Bar */
+    .bar-track { width: 100%; height: 7px; background: var(--bg-subtle); border-radius: var(--radius-full); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+    .bar-fill.warn { background: var(--warning); }
+    .bar-fill.full { background: var(--danger); }
+
+    /* Tables (Ant Design / shadcn DataTable) */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 11px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    /* Inputs & Filter Chips */
+    .input, .select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+    /* Session Card (MUI elevation + Chakra tags) */
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .session-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-border);
+    }
+    .session-meta { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+    .session-meta-row { display: flex; align-items: center; gap: 7px; }
+
+    /* Radial QR Widget (UC-06) */
+    .qr-center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .qr-ring-wrap {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-ring-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .qr-inner-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: flex;
+    }
+    .token-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Plan Card */
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .plan-card.featured {
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-glow);
+    }
+    .plan-price { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.8px; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-secondary); margin-top: 14px; }
+    .plan-features li { display: flex; align-items: center; gap: 8px; }
+
+    /* Alerts */
+    .alert {
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .alert-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
+    .alert-success { background: var(--success-soft); border-color: rgba(16,185,129,0.28); color: var(--success-text); }
+    .alert-warning { background: var(--warning-soft); border-color: rgba(245,158,11,0.3); color: var(--warning-text); }
+    .alert-danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.3); color: var(--danger-text); }
+
+    /* Modal & Command Palette */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.56);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      animation: popIn 0.16s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 20px; }
+    .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--bg-subtle); display: flex; justify-content: flex-end; gap: 8px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+    .cmd-list { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+    .cmd-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 13px;
+    }
+    .cmd-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+    /* Toast */
+    .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 95; display: flex; flex-direction: column; gap: 10px; max-width: 370px; }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow-md);
+      animation: popIn 0.18s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger { border-left-color: var(--danger); }
+    .toast strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .toast span { font-size: 12px; color: var(--text-secondary); }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-main, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: -270px; transition: left 0.2s ease; box-shadow: var(--shadow-md); }
+      .sidebar.open { left: 0; }
+      .mobile-toggle { display: inline-flex; }
+      .cmd-trigger { min-width: auto; }
+      .cmd-trigger .cmd-text { display: none; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 18px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <a href="#" class="brand" onclick="event.preventDefault(); navigate('dashboard')">
+        <span class="brand-logo">
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 8v8M17 8v8M7 12h10"/></svg>
+        </span>
+        <div>
+          <div class="brand-name">GymHub</div>
+          <div class="brand-sub">Smart Fitness Platform</div>
+        </div>
+      </a>
+      <nav id="sidebarNav"></nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="theme-box">
+        <div class="theme-box-head">
+          <span>Màu chủ đạo</span>
+          <span class="mono" style="font-size:10.5px">Live Theme</span>
+        </div>
+        <div class="swatches">
+          <button class="swatch active" data-accent="indigo" style="background:linear-gradient(135deg,#4f46e5,#06b6d4)" onclick="setAccent('indigo')" title="Indigo Cyan (shadcn + Chakra)"></button>
+          <button class="swatch" data-accent="emerald" style="background:linear-gradient(135deg,#059669,#0d9488)" onclick="setAccent('emerald')" title="Emerald Fitness"></button>
+          <button class="swatch" data-accent="ocean" style="background:linear-gradient(135deg,#0284c7,#6366f1)" onclick="setAccent('ocean')" title="Ocean Blue (DThU + AntD)"></button>
+        </div>
+        <div class="kit-tags">
+          <span class="kit-tag">shadcn/ui</span>
+          <span class="kit-tag">MUI</span>
+          <span class="kit-tag">AntD</span>
+          <span class="kit-tag">Chakra</span>
+          <span class="kit-tag">RSuite</span>
+          <span class="kit-tag">DThU</span>
+        </div>
+      </div>
+
+      <button class="btn btn-sm" style="width:100%" onclick="openModal('loginModal')">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Màn hình Đăng nhập (UC-01a)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <div class="segmented" role="tablist">
+          <button class="seg-btn active" data-role="member" onclick="switchRole('member')"><span class="seg-dot"></span>Hội viên</button>
+          <button class="seg-btn" data-role="trainer" onclick="switchRole('trainer')"><span class="seg-dot"></span>Huấn luyện viên</button>
+          <button class="seg-btn" data-role="admin" onclick="switchRole('admin')"><span class="seg-dot"></span>Admin &amp; Lễ tân</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="cmd-trigger" onclick="openCmd()">
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="cmd-text">Tìm nhanh chức năng…</span>
+          </span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+          <svg class="ic" id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button class="profile-pill" onclick="openModal('loginModal')">
+          <span class="avatar" id="userAvatar">PS</span>
+          <span id="userName">Phước Sang</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="pageContent"></main>
+  </div>
+
+  <!-- Modal: Command Palette -->
+  <div class="backdrop" id="cmdModal" onclick="if(event.target===this) closeModal('cmdModal')">
+    <div class="modal" style="max-width:520px">
+      <div class="modal-head">
+        <strong style="font-family:var(--font-display)">Command Palette · Tìm nhanh UC</strong>
+        <button class="icon-btn" style="width:30px;height:30px" onclick="closeModal('cmdModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="cmdInput" class="input" style="width:100%" placeholder="Gõ tên màn hình hoặc mã UC (VD: QR, Check-in, UC-04, Báo cáo)…" oninput="renderCmdList(this.value)" />
+        <div class="cmd-list" id="cmdList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login (UC-01a) -->
+  <div class="backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="brand-logo" style="width:30px;height:30px;border-radius:8px">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M7 8v8M17 8v8M7 12h10"/></svg>
+          </span>
+          <strong style="font-family:var(--font-display)">Đăng nhập GymHub</strong>
+        </div>
+        <button class="icon-btn" style="width:30px;height:30px" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-accent" style="margin-bottom:16px">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div><strong>UC-01a</strong> · <code class="mono">POST /api/auth/login</code> · Argon2id + JWT 15p + HttpOnly Refresh Cookie 7 ngày.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email tài khoản</label>
+          <input class="input" style="width:100%" value="phuocsang@gymhub.vn" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu</label>
+          <input class="input" style="width:100%" type="password" value="••••••••••••" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" checked /> Ghi nhớ phiên</label>
+          <a href="#" onclick="event.preventDefault(); toast('Khôi phục mật khẩu', 'Đã gửi email đặt lại mật khẩu (mô phỏng).', 'info')" style="color:var(--accent);text-decoration:none;font-weight:600">Quên mật khẩu?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="closeModal('loginModal'); toast('Đăng nhập thành công', 'Đã cấp JWT Access Token (15p) & Refresh Cookie.', 'success')">Đăng nhập vào hệ thống</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create Session (UC-11) -->
+  <div class="backdrop" id="createSessionModal" onclick="if(event.target===this) closeModal('createSessionModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <strong style="font-family:var(--font-display)">Tạo buổi lớp mới (UC-11)</strong>
+        <button class="icon-btn" style="width:30px;height:30px" onclick="closeModal('createSessionModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Tên buổi lớp</label>
+          <input id="newTitle" class="input" style="width:100%" value="Yoga Phục Hồi Nâng Cao" />
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="form-group">
+            <label class="form-label">Loại lớp</label>
+            <select id="newType" class="select" style="width:100%">
+              <option>Yoga</option><option>HIIT</option><option>Boxing</option><option>Pilates</option><option>Cycling</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Huấn luyện viên (QT3)</label>
+            <select id="newTrainer" class="select" style="width:100%">
+              <option>HLV Minh Khôi</option><option>HLV Thảo Vy</option><option>HLV Quốc Bảo</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="form-group">
+            <label class="form-label">Khung giờ hôm nay</label>
+            <select id="newTime" class="select" style="width:100%">
+              <option>07:00 - 08:00</option>
+              <option>17:30 - 18:30</option>
+              <option selected>19:00 - 20:00</option>
+              <option>20:15 - 21:15</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sức chứa tối đa (QT2)</label>
+            <input id="newCap" type="number" min="5" max="40" value="16" class="input" style="width:100%" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phòng tập</label>
+          <input id="newRoom" class="input" style="width:100%" value="Studio B · Tầng 2" />
+        </div>
+        <div class="alert alert-warning">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div>Tự động kiểm tra trùng lịch HLV (<strong>QT3 → 409 Conflict</strong>) và xóa Redis Cache <code class="mono">/api/sessions</code>.</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('createSessionModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateSession()">Tạo buổi lớp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toasts" id="toastWrap"></div>
+
+  <script>
+    // =========================================================================
+    // Crisp Lucide-style SVG Icons Helper
+    // =========================================================================
+    const ICONS = {
+      grid: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+      calendar: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      qr: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>',
+      card: '<svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+      users: '<svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      scan: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
+      check: '<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+      chart: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+      clock: '<svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+      pin: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      user: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      flame: '<svg class="ic" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      shield: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      refresh: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+      plus: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+      sparkles: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>'
+    };
+
+    // =========================================================================
+    // Application State (Full GymHub UC-01..UC-12 & QT1..QT6)
+    // =========================================================================
+    const state = {
+      role: 'member',
+      page: 'dashboard',
+      filter: 'Tất cả',
+      search: '',
+      promo: '',
+      qrToken: '',
+      qrSec: 60,
+      usedTokens: new Set(),
+      trainerSessionId: 1,
+
+      member: {
+        name: 'Trần Phước Sang',
+        code: 'MB-002441',
+        noShow: 1,
+        plan: 'Gói Pro 3 Tháng',
+        daysLeft: 42,
+        expires: '27/01/2027'
+      },
+
+      sessions: [
+        {
+          id: 1, title: 'HIIT Đốt Mỡ Toàn Thân', type: 'HIIT', trainer: 'HLV Minh Khôi',
+          room: 'Studio A · Tầng 1', time: '17:30 - 18:30', hoursLeft: 0.2,
+          capacity: 15, booked: 12, waitlist: 0, myStatus: 'Booked', ended: false,
+          roster: [
+            { id: 'MB-002441', name: 'Trần Phước Sang', status: 'Booked', noShows: 1 },
+            { id: 'MB-002418', name: 'Nguyễn Ngọc Ánh', status: 'CheckedIn', noShows: 0 },
+            { id: 'MB-002405', name: 'Lê Hoàng Nam', status: 'Booked', noShows: 2 },
+            { id: 'MB-002399', name: 'Phạm Gia Huy', status: 'CheckedIn', noShows: 0 }
+          ]
+        },
+        {
+          id: 2, title: 'Yoga Vinyasa Cân Bằng', type: 'Yoga', trainer: 'HLV Thảo Vy',
+          room: 'Studio B · Tầng 2', time: '19:00 - 20:00', hoursLeft: 4.5,
+          capacity: 12, booked: 12, waitlist: 2, myStatus: null, ended: false,
+          roster: [
+            { id: 'MB-002310', name: 'Đặng Minh Thư', status: 'Booked', noShows: 0 },
+            { id: 'MB-002311', name: 'Võ Tấn Tài', status: 'Booked', noShows: 1 }
+          ]
+        },
+        {
+          id: 3, title: 'Boxing Phản Xạ & Sức Bền', type: 'Boxing', trainer: 'HLV Quốc Bảo',
+          room: 'Ring Zone · Tầng 1', time: '20:15 - 21:15', hoursLeft: 5.5,
+          capacity: 10, booked: 7, waitlist: 0, myStatus: null, ended: false, roster: []
+        },
+        {
+          id: 4, title: 'Pilates Core & Cột Sống', type: 'Pilates', trainer: 'HLV Thảo Vy',
+          room: 'Studio B · Tầng 2', time: '07:00 - 08:00 (Ngày mai)', hoursLeft: 18,
+          capacity: 14, booked: 9, waitlist: 0, myStatus: 'Booked', ended: false,
+          roster: [{ id: 'MB-002441', name: 'Trần Phước Sang', status: 'Booked', noShows: 1 }]
+        },
+        {
+          id: 5, title: 'Indoor Cycling Cardio', type: 'Cycling', trainer: 'HLV Minh Khôi',
+          room: 'Cycle Lab · Tầng 2', time: '18:00 - 18:45 (Ngày mai)', hoursLeft: 28,
+          capacity: 18, booked: 18, waitlist: 3, myStatus: 'Waitlisted', ended: false, roster: []
+        }
+      ],
+
+      memberships: [
+        { id: 'MEM-901', member: 'Trần Phước Sang', plan: 'Gói Pro 3 Tháng', price: 1490000, status: 'Active', date: '27/10/2026' },
+        { id: 'MEM-902', member: 'Nguyễn Minh Nhật', plan: 'Gói Cơ Bản 1 Tháng', price: 590000, status: 'PendingPayment', date: '18/12/2026' },
+        { id: 'MEM-903', member: 'Lê Thị Thu Hà', plan: 'Gói VIP 12 Tháng', price: 4990000, status: 'PendingPayment', date: '18/12/2026' }
+      ],
+
+      checkins: [
+        { time: '17:18:04', member: 'Nguyễn Ngọc Ánh', session: 'HIIT Đốt Mỡ Toàn Thân', note: 'QT1 Active · QT6 -12p' },
+        { time: '17:21:42', member: 'Phạm Gia Huy', session: 'HIIT Đốt Mỡ Toàn Thân', note: 'QT1 Active · QT6 -9p' }
+      ],
+
+      plans: [
+        { id: 'basic', name: 'Gói Cơ Bản', sub: '30 ngày', price: 590000, features: ['Toàn quyền phòng tập Gym', '8 buổi lớp nhóm / tháng', 'Mã QR động 60s chống gian lận'] },
+        { id: 'pro', name: 'Gói Pro', sub: '90 ngày', price: 1490000, featured: true, features: ['Không giới hạn tất cả lớp nhóm', 'Ưu tiên đôn hàng chờ (Waitlist)', 'Đo chỉ số InBody hàng tháng', 'Tặng 1 buổi PT định hướng'] },
+        { id: 'vip', name: 'Gói VIP All-Access', sub: '365 ngày', price: 4990000, features: ['Toàn quyền mọi khu vực & lớp', 'Tủ đồ cá nhân + Khăn tập miễn phí', 'Bảo lưu gói tối đa 30 ngày', 'Tặng 4 buổi PT 1-kèm-1'] }
+      ]
+    };
+
+    const NAV = {
+      member: [
+        { label: 'Không gian Hội viên', items: [
+          { id: 'dashboard', name: 'Tổng quan', icon: 'grid' },
+          { id: 'schedule', name: 'Lịch lớp & Đặt chỗ', icon: 'calendar', badge: () => state.sessions.length },
+          { id: 'qr', name: 'Mã QR Check-in', icon: 'qr', badge: () => state.qrSec + 's' },
+          { id: 'memberships', name: 'Gói tập & Lịch sử', icon: 'card' }
+        ]}
+      ],
+      trainer: [
+        { label: 'Không gian Giảng dạy', items: [
+          { id: 'trainer', name: 'Lịch dạy & Điểm danh', icon: 'users', badge: () => state.sessions.filter(s => !s.ended).length }
+        ]}
+      ],
+      admin: [
+        { label: 'Quản trị & Lễ tân', items: [
+          { id: 'admin-checkin', name: 'Quét QR Check-in', icon: 'scan' },
+          { id: 'admin-payments', name: 'Duyệt thanh toán', icon: 'check', badge: () => state.memberships.filter(m => m.status === 'PendingPayment').length },
+          { id: 'admin-sessions', name: 'Quản lý buổi lớp', icon: 'calendar' },
+          { id: 'admin-reports', name: 'Báo cáo thống kê', icon: 'chart' }
+        ]}
+      ]
+    };
+
+    const ROLE_USER = {
+      member: { name: 'Phước Sang', av: 'PS' },
+      trainer: { name: 'HLV Minh Khôi', av: 'MK' },
+      admin: { name: 'Admin Lễ Tân', av: 'AD' }
+    };
+
+    // =========================================================================
+    // Dynamic QR 60s + Radial Ring (UC-06)
+    // =========================================================================
+    function genQr() {
+      const hex = Array.from({ length: 24 }, () => 'abcdef0123456789'[Math.floor(Math.random() * 16)]).join('');
+      state.qrToken = 'GYMHUB-QR-' + hex;
+      state.qrSec = 60;
+    }
+
+    function qrSvg(seed) {
+      let h = 0;
+      for (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+      const n = 15, c = 8;
+      let rects = '';
+      const finder = (r, col) => (r < 4 && col < 4) || (r < 4 && col >= n - 4) || (r >= n - 4 && col < 4);
+      for (let r = 0; r < n; r++) {
+        for (let col = 0; col < n; col++) {
+          let on = false;
+          if (finder(r, col)) {
+            const lr = r >= n - 4 ? r - (n - 4) : r;
+            const lc = col >= n - 4 ? col - (n - 4) : col;
+            on = lr === 0 || lr === 3 || lc === 0 || lc === 3 || ((lr === 1 || lr === 2) && (lc === 1 || lc === 2));
+          } else {
+            const v = Math.abs(Math.sin(h + r * 31 + col * 17) * 10000);
+            on = (v - Math.floor(v)) > 0.48;
+          }
+          if (on) rects += `<rect x="${col * c}" y="${r * c}" width="${c}" height="${c}" rx="1.6" fill="#09090b"/>`;
+        }
+      }
+      return `<svg width="120" height="120" viewBox="0 0 ${n * c} ${n * c}">${rects}</svg>`;
+    }
+
+    genQr();
+    const CIRC = 2 * Math.PI * 90;
+    setInterval(() => {
+      state.qrSec--;
+      if (state.qrSec <= 0) {
+        genQr();
+        if (state.role === 'member' && (state.page === 'dashboard' || state.page === 'qr')) renderPage();
+      } else {
+        const secEl = document.getElementById('qrSecText');
+        const ringEl = document.getElementById('qrRingProg');
+        const pill = document.querySelector('[data-nav="qr"] .nav-pill');
+        if (secEl) secEl.textContent = state.qrSec + 's';
+        if (ringEl) ringEl.setAttribute('stroke-dashoffset', String(CIRC * (1 - state.qrSec / 60)));
+        if (pill) pill.textContent = state.qrSec + 's';
+      }
+    }, 1000);
+
+    // =========================================================================
+    // Theme, Accent, Nav & Helpers
+    // =========================================================================
+    function toggleTheme() {
+      const root = document.documentElement;
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      document.getElementById('themeIcon').innerHTML = dark
+        ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+    }
+
+    function setAccent(name) {
+      document.documentElement.setAttribute('data-accent', name);
+      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.accent === name));
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.role === role));
+      document.getElementById('userName').textContent = ROLE_USER[role].name;
+      document.getElementById('userAvatar').textContent = ROLE_USER[role].av;
+      state.page = NAV[role][0].items[0].id;
+      renderSidebar();
+      renderPage();
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function navigate(page) {
+      state.page = page;
+      renderSidebar();
+      renderPage();
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function renderSidebar() {
+      document.getElementById('sidebarNav').innerHTML = NAV[state.role].map(sec => `
+        <div class="nav-section">
+          <div class="nav-label">${sec.label}</div>
+          ${sec.items.map(it => `
+            <button class="nav-btn ${state.page === it.id ? 'active' : ''}" data-nav="${it.id}" onclick="navigate('${it.id}')">
+              <span class="nav-btn-left">${ICONS[it.icon]}<span>${it.name}</span></span>
+              ${it.badge ? `<span class="nav-pill">${it.badge()}</span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function vnd(n) { return n.toLocaleString('vi-VN') + 'đ'; }
+    function badge(st) {
+      const m = {
+        Booked: '<span class="badge b-accent"><span class="dot"></span>Đã đặt</span>',
+        Waitlisted: '<span class="badge b-warning"><span class="dot"></span>Hàng chờ</span>',
+        CheckedIn: '<span class="badge b-success"><span class="dot"></span>Đã Check-in</span>',
+        Active: '<span class="badge b-success"><span class="dot"></span>Đang hoạt động</span>',
+        PendingPayment: '<span class="badge b-warning"><span class="dot"></span>Chờ thanh toán</span>',
+        NoShow: '<span class="badge b-danger"><span class="dot"></span>Vắng (NoShow)</span>'
+      };
+      return m[st] || `<span class="badge b-neutral">${st}</span>`;
+    }
+
+    function toast(title, msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<strong>${title}</strong><span>${msg}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    // =========================================================================
+    // Business Logic (UC-02..UC-11)
+    // =========================================================================
+    function bookSession(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      if (state.member.noShow >= 3) {
+        toast('Bị khóa đặt chỗ (QT5)', 'Tài khoản có ≥ 3 lần NoShow trong 30 ngày, tạm khóa 7 ngày.', 'danger');
+        return;
+      }
+      if (s.booked < s.capacity) {
+        s.booked++; s.myStatus = 'Booked';
+        s.roster.unshift({ id: state.member.code, name: state.member.name, status: 'Booked', noShows: state.member.noShow });
+        toast('Đặt chỗ thành công (UC-04)', `Đã giữ chỗ lớp "${s.title}" · Kafka đang gửi email xác nhận.`, 'success');
+      } else {
+        s.waitlist++; s.myStatus = 'Waitlisted';
+        toast('Đã vào hàng chờ (QT2)', `Lớp "${s.title}" đã đủ chỗ. Vị trí hàng chờ của bạn: #${s.waitlist}.`, 'warning');
+      }
+      renderSidebar(); renderPage();
+    }
+
+    function cancelBooking(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      if (s.myStatus === 'Booked' && s.hoursLeft < 2) {
+        toast('Không thể hủy (400 · QT4)', 'Chỉ được hủy trước giờ lớp bắt đầu ít nhất 2 giờ.', 'danger');
+        return;
+      }
+      if (s.myStatus === 'Booked') {
+        s.booked = Math.max(0, s.booked - 1);
+        s.roster = s.roster.filter(r => r.id !== state.member.code);
+        let msg = 'Đã trả lại chỗ trống cho lớp.';
+        if (s.waitlist > 0) {
+          s.waitlist--; s.booked++;
+          msg = 'Observer đã đôn người đầu hàng chờ lên Booked & gửi email Kafka!';
+        }
+        s.myStatus = null;
+        toast('Đã hủy đặt chỗ (UC-05)', msg, 'success');
+      } else if (s.myStatus === 'Waitlisted') {
+        s.waitlist = Math.max(0, s.waitlist - 1);
+        s.myStatus = null;
+        toast('Đã rời hàng chờ', `Đã hủy vị trí hàng chờ lớp "${s.title}".`, 'info');
+      }
+      renderSidebar(); renderPage();
+    }
+
+    function buyPlan(planId) {
+      const p = state.plans.find(x => x.id === planId);
+      if (!p) return;
+      const off = state.promo.trim().toUpperCase() === 'GYM10' ? 0.1 : 0;
+      const final = Math.round(p.price * (1 - off));
+      const id = 'MEM-' + (904 + state.memberships.length);
+      state.memberships.unshift({ id, member: state.member.name, plan: `${p.name} (${p.sub})`, price: final, status: 'PendingPayment', date: '18/12/2026' });
+      toast('Đã tạo đơn mua gói (UC-02)', `${id} · ${vnd(final)} đang ở trạng thái PendingPayment. Chuyển sang Admin để duyệt!`, 'success');
+      renderSidebar(); renderPage();
+    }
+
+    function endSession(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s || s.ended) return;
+      let cnt = 0;
+      s.roster.forEach(r => {
+        if (r.status === 'Booked') {
+          r.status = 'NoShow'; r.noShows++; cnt++;
+          if (r.id === state.member.code) state.member.noShow = r.noShows;
+        }
+      });
+      s.ended = true;
+      toast('Đã kết thúc lớp (UC-08)', `Chốt ${cnt} lượt NoShow. Đủ 3 lần/30 ngày sẽ tự khóa 7 ngày (QT5).`, 'warning');
+      renderSidebar(); renderPage();
+    }
+
+    function confirmPay(id) {
+      const m = state.memberships.find(x => x.id === id);
+      if (!m) return;
+      m.status = 'Active';
+      toast('Kích hoạt gói thành công (UC-09)', `Đơn ${m.id} (${m.member}) đã chuyển sang Active.`, 'success');
+      renderSidebar(); renderPage();
+    }
+
+    function scanQr() {
+      const inp = document.getElementById('adminQrInput');
+      const token = (inp ? inp.value : '').trim();
+      const box = document.getElementById('scanResult');
+      if (!token) { toast('Thiếu mã QR', 'Bấm nút dán nhanh mã QR Hội viên để test.', 'warning'); return; }
+      if (state.usedTokens.has(token)) {
+        box.innerHTML = `<div class="alert alert-danger"><strong>410 Gone · Mã QR đã được sử dụng!</strong> Redis <code class="mono">GETDEL</code> đã thu hồi token sau lần quét đầu.</div>`;
+        toast('Từ chối Check-in (410)', 'Mã QR chỉ được dùng 1 lần duy nhất.', 'danger');
+        return;
+      }
+      if (token !== state.qrToken) {
+        box.innerHTML = `<div class="alert alert-danger"><strong>410 Gone · Mã QR hết hạn hoặc sai token!</strong> Hãy bấm dán lại mã QR mới nhất.</div>`;
+        return;
+      }
+      state.usedTokens.add(token);
+      const hiit = state.sessions[0];
+      hiit.myStatus = 'CheckedIn';
+      const r = hiit.roster.find(x => x.id === state.member.code);
+      if (r) r.status = 'CheckedIn';
+      state.checkins.unshift({ time: new Date().toTimeString().slice(0, 8), member: state.member.name, session: hiit.title, note: 'Redis GETDEL OK · QT1 · QT6' });
+      box.innerHTML = `<div class="alert alert-success"><strong>200 OK · Check-in thành công!</strong> ${state.member.name} đã vào lớp <strong>${hiit.title}</strong>. Thử bấm quét lần 2 để kiểm tra lỗi 410!</div>`;
+      toast('Check-in thành công (UC-10)', `${state.member.name} · ${hiit.title}`, 'success');
+      renderPage();
+    }
+
+    function submitCreateSession() {
+      const title = document.getElementById('newTitle').value.trim();
+      const type = document.getElementById('newType').value;
+      const trainer = document.getElementById('newTrainer').value;
+      const time = document.getElementById('newTime').value;
+      const cap = parseInt(document.getElementById('newCap').value, 10) || 16;
+      const room = document.getElementById('newRoom').value.trim() || 'Studio A';
+      if (!title) { toast('Thiếu tên lớp', 'Vui lòng nhập tên buổi lớp.', 'warning'); return; }
+      const conflict = state.sessions.find(s => s.trainer === trainer && s.time === time);
+      if (conflict) {
+        toast('409 Conflict · Trùng lịch HLV (QT3)', `${trainer} đã dạy "${conflict.title}" lúc ${time}!`, 'danger');
+        return;
+      }
+      state.sessions.unshift({ id: Date.now(), title, type, trainer, room, time, hoursLeft: 6, capacity: cap, booked: 0, waitlist: 0, myStatus: null, ended: false, roster: [] });
+      closeModal('createSessionModal');
+      toast('Tạo buổi lớp thành công (UC-11)', `Đã lưu "${title}" & xóa Redis Cache /api/sessions.`, 'success');
+      renderSidebar(); renderPage();
+    }
+
+    // =========================================================================
+    // Views
+    // =========================================================================
+    function renderPage() {
+      const el = document.getElementById('pageContent');
+      const map = {
+        dashboard: viewDashboard,
+        schedule: viewSchedule,
+        qr: viewQr,
+        memberships: viewPlans,
+        trainer: viewTrainer,
+        'admin-checkin': viewAdminCheckin,
+        'admin-payments': viewAdminPayments,
+        'admin-sessions': viewAdminSessions,
+        'admin-reports': viewAdminReports
+      };
+      el.innerHTML = (map[state.page] || viewDashboard)();
+    }
+
+    function viewDashboard() {
+      const mine = state.sessions.filter(s => s.myStatus);
+      const offset = CIRC * (1 - state.qrSec / 60);
+      return `
+        <div class="pass-banner">
+          <div>
+            <span class="pass-pill"><span class="dot"></span>${state.member.plan} · Active (QT1)</span>
+            <h1 class="page-title" style="margin-top:10px;color:#fff">Chào buổi chiều, ${state.member.name}</h1>
+            <div class="pass-meta">
+              <span>Mã hội viên: <strong class="mono">${state.member.code}</strong></span>
+              <span>Còn lại: <strong>${state.member.daysLeft} ngày</strong> (đến ${state.member.expires})</span>
+              <span>NoShow (QT5): <strong>${state.member.noShow}/3 lần</strong></span>
+            </div>
+          </div>
+          <div class="pass-actions">
+            <button class="btn-glass" onclick="navigate('qr')">${ICONS.qr} Mở mã QR 60s</button>
+            <button class="btn-white" onclick="navigate('schedule')">${ICONS.plus} Đặt lịch lớp</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-top"><span>Buổi tập tháng 12</span><span class="kpi-icon">${ICONS.flame}</span></div>
+            <div class="kpi-val">14 <span style="font-size:14px;font-weight:500;color:var(--text-muted)">buổi</span></div>
+            <div class="kpi-foot"><span class="badge b-success">+18% tháng trước</span><span>Mục tiêu 16</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Lớp đang giữ chỗ</span><span class="kpi-icon">${ICONS.calendar}</span></div>
+            <div class="kpi-val">${mine.length} <span style="font-size:14px;font-weight:500;color:var(--text-muted)">lớp</span></div>
+            <div class="kpi-foot"><span>Booked &amp; Waitlist</span><span class="mono">UC-03</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Thời hạn gói tập</span><span class="kpi-icon">${ICONS.card}</span></div>
+            <div class="kpi-val">${state.member.daysLeft} <span style="font-size:14px;font-weight:500;color:var(--text-muted)">ngày</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:47%"></div></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Trạng thái NoShow</span><span class="kpi-icon">${ICONS.shield}</span></div>
+            <div class="kpi-val">${state.member.noShow >= 3 ? 'Bị khóa' : 'An toàn'}</div>
+            <div class="kpi-foot"><span class="badge ${state.member.noShow >= 3 ? 'b-danger' : 'b-warning'}">${state.member.noShow}/3 lần (QT5)</span><span>30 ngày</span></div>
+          </div>
+        </div>
+
+        <div class="bento-main">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Lịch lớp sắp tới của tôi</div>
+                <div class="card-desc">Hủy trước ≥ 2 giờ (QT4) để tự động đôn hàng chờ qua Observer + Kafka</div>
+              </div>
+              <button class="btn btn-sm" onclick="navigate('schedule')">Xem tất cả →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Buổi lớp</th><th>Thời gian</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+                <tbody>
+                  ${mine.length ? mine.map(s => `
+                    <tr>
+                      <td>
+                        <strong>${s.title}</strong>
+                        <div style="font-size:12px;color:var(--text-muted)">${s.trainer} · ${s.room}</div>
+                      </td>
+                      <td>
+                        <div>${s.time}</div>
+                        <div style="font-size:11.5px;color:${s.hoursLeft < 2 ? 'var(--warning-text)' : 'var(--text-muted)'}">${s.hoursLeft < 2 ? 'Sắp bắt đầu (< 2h · QT4)' : 'Còn ' + s.hoursLeft + ' giờ'}</div>
+                      </td>
+                      <td>${badge(s.myStatus)}</td>
+                      <td style="text-align:right">
+                        ${s.myStatus === 'CheckedIn'
+                          ? '<span style="font-size:12px;font-weight:600;color:var(--success-text)">Đã vào lớp</span>'
+                          : `<button class="btn btn-sm btn-danger-soft" onclick="cancelBooking(${s.id})">Hủy chỗ</button>`}
+                      </td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--text-muted)">Chưa có buổi lớp nào được đặt.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Thẻ QR Check-in nhanh</div>
+                <div class="card-desc">UC-06 · Redis TTL 60s tự đổi mã</div>
+              </div>
+              <span class="badge b-accent mono" id="qrSecText">${state.qrSec}s</span>
+            </div>
+            <div class="card-body">
+              <div class="qr-center">
+                <div class="qr-ring-wrap">
+                  <svg class="qr-ring-svg" width="196" height="196" viewBox="0 0 196 196">
+                    <circle cx="98" cy="98" r="90" fill="none" stroke="var(--border)" stroke-width="5"/>
+                    <circle id="qrRingProg" cx="98" cy="98" r="90" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset 0.9s linear"/>
+                  </svg>
+                  <div class="qr-inner-box">${qrSvg(state.qrToken)}</div>
+                </div>
+                <div class="token-pill">${state.qrToken}</div>
+                <div style="display:flex;gap:8px;width:100%">
+                  <button class="btn btn-sm" style="flex:1" onclick="genQr(); renderPage(); toast('Đã đổi mã QR', 'Token cũ đã bị hủy, TTL đặt lại 60s.', 'info')">${ICONS.refresh} Đổi mã</button>
+                  <button class="btn btn-sm btn-primary" style="flex:1" onclick="switchRole('admin')">Quét ở quầy →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewSchedule() {
+      const cats = ['Tất cả', 'HIIT', 'Yoga', 'Boxing', 'Pilates', 'Cycling'];
+      const list = state.sessions.filter(s => {
+        const okCat = state.filter === 'Tất cả' || s.type === state.filter;
+        const q = state.search.toLowerCase();
+        return okCat && (!q || s.title.toLowerCase().includes(q) || s.trainer.toLowerCase().includes(q));
+      });
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">${ICONS.sparkles} UC-01b · UC-04 · Redis Cache-Aside</span>
+            <h1 class="page-title">Lịch lớp &amp; Đặt chỗ</h1>
+            <p class="page-sub">Chọn lớp yêu thích. Nếu lớp đã đầy (QT2), bạn có thể tham gia Hàng chờ để được đôn tự động.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-body" style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+            <div class="chips">
+              ${cats.map(c => `<button class="chip ${state.filter === c ? 'active' : ''}" onclick="state.filter='${c}'; renderPage()">${c}</button>`).join('')}
+            </div>
+            <input class="input" style="min-width:240px" placeholder="Tìm theo tên lớp hoặc HLV…" value="${state.search}" oninput="state.search=this.value; renderPage()" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${list.map(s => {
+            const pct = Math.round(s.booked / s.capacity * 100);
+            const full = s.booked >= s.capacity;
+            let cta = `<button class="btn btn-primary" style="width:100%" onclick="bookSession(${s.id})">Đặt chỗ ngay</button>`;
+            if (s.myStatus === 'Booked' || s.myStatus === 'Waitlisted') cta = `<button class="btn btn-danger-soft" style="width:100%" onclick="cancelBooking(${s.id})">Hủy ${s.myStatus === 'Waitlisted' ? 'hàng chờ' : 'đặt chỗ'}</button>`;
+            else if (s.myStatus === 'CheckedIn') cta = `<button class="btn" style="width:100%" disabled>Đã Check-in</button>`;
+            else if (full) cta = `<button class="btn btn-warning-soft" style="width:100%" onclick="bookSession(${s.id})">Vào hàng chờ (${s.waitlist} người)</button>`;
+            return `
+              <div class="session-card">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+                    <span class="badge b-accent">${s.type}</span>
+                    ${s.myStatus ? badge(s.myStatus) : (full ? '<span class="badge b-danger"><span class="dot"></span>Đủ chỗ</span>' : '<span class="badge b-success"><span class="dot"></span>Còn chỗ</span>')}
+                  </div>
+                  <h3 style="font-family:var(--font-display);font-size:16px;font-weight:700">${s.title}</h3>
+                  <div class="session-meta">
+                    <div class="session-meta-row">${ICONS.user}<span>${s.trainer}</span></div>
+                    <div class="session-meta-row">${ICONS.pin}<span>${s.room}</span></div>
+                    <div class="session-meta-row">${ICONS.clock}<span>${s.time}</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+                    <span style="color:var(--text-muted)">Tỷ lệ lấp đầy</span>
+                    <strong>${s.booked}/${s.capacity} học viên</strong>
+                  </div>
+                  <div class="bar-track" style="margin-bottom:14px"><div class="bar-fill ${full ? 'full' : (pct > 75 ? 'warn' : '')}" style="width:${pct}%"></div></div>
+                  ${cta}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function viewQr() {
+      const offset = CIRC * (1 - state.qrSec / 60);
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-06 · GET /api/me/entry-qr</span>
+            <h1 class="page-title">Mã QR Check-in Động 60 giây</h1>
+            <p class="page-sub">Đưa mã cho lễ tân quét trong cửa sổ ±15 phút trước giờ lớp bắt đầu (QT6).</p>
+          </div>
+        </div>
+        <div class="bento-main">
+          <div class="card">
+            <div class="card-body" style="padding:32px">
+              <div class="qr-center">
+                <span class="badge b-success"><span class="dot"></span>${state.member.plan} · Hợp lệ</span>
+                <div class="qr-ring-wrap">
+                  <svg class="qr-ring-svg" width="196" height="196" viewBox="0 0 196 196">
+                    <circle cx="98" cy="98" r="90" fill="none" stroke="var(--border)" stroke-width="5"/>
+                    <circle id="qrRingProg" cx="98" cy="98" r="90" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset 0.9s linear"/>
+                  </svg>
+                  <div class="qr-inner-box">${qrSvg(state.qrToken)}</div>
+                </div>
+                <div>Tự động làm mới sau <strong class="mono" style="color:var(--accent)" id="qrSecText">${state.qrSec}s</strong></div>
+                <div class="token-pill">${state.qrToken}</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                  <button class="btn" onclick="genQr(); renderPage()">${ICONS.refresh} Tạo mã mới</button>
+                  <button class="btn btn-primary" onclick="switchRole('admin')">Sang quầy Lễ tân quét thử →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Bảo mật QR &amp; Quy tắc Check-in</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+              <div class="alert alert-accent"><div><strong>Token 32 byte + Redis TTL 60s:</strong> Chống chụp ảnh màn hình gửi cho người khác.</div></div>
+              <div class="alert alert-success"><div><strong>Quét 1 lần (Redis GETDEL):</strong> Xóa ngay sau khi quét thành công; quét lần 2 trả <code class="mono">410 Gone</code>.</div></div>
+              <div class="alert alert-warning"><div><strong>Điều kiện QT1 &amp; QT6:</strong> Gói tập phải đang <code class="mono">Active</code> và có booking trong <code class="mono">±15 phút</code>.</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewPlans() {
+      const off = state.promo.trim().toUpperCase() === 'GYM10';
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-02 · Strategy Pricing &amp; Factory</span>
+            <h1 class="page-title">Gói tập &amp; Lịch sử đăng ký</h1>
+            <p class="page-sub">Áp dụng mã giảm giá linh hoạt theo Strategy Pattern, tạo đơn PendingPayment chờ Admin duyệt.</p>
+          </div>
+          <div class="head-actions" style="align-items:center">
+            <input class="input" style="width:210px" placeholder="Nhập mã GYM10 (-10%)…" value="${state.promo}" oninput="state.promo=this.value; renderPage()" />
+            ${off ? '<span class="badge b-success">Giảm 10% đã kích hoạt</span>' : ''}
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:22px">
+          ${state.plans.map(p => {
+            const final = off ? Math.round(p.price * 0.9) : p.price;
+            return `
+              <div class="plan-card ${p.featured ? 'featured' : ''}">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <strong style="font-family:var(--font-display);font-size:17px">${p.name}</strong>
+                    ${p.featured ? '<span class="badge b-accent">Phổ biến</span>' : `<span class="badge b-neutral">${p.sub}</span>`}
+                  </div>
+                  <div class="plan-price">${vnd(final)} <span style="font-size:13px;font-weight:500;color:var(--text-muted)">/ ${p.sub}</span></div>
+                  ${off ? `<div style="font-size:12px;color:var(--text-muted);text-decoration:line-through;margin-top:2px">${vnd(p.price)}</div>` : ''}
+                  <ul class="plan-features">
+                    ${p.features.map(f => `<li><span style="color:var(--success)">${ICONS.check}</span><span>${f}</span></li>`).join('')}
+                  </ul>
+                </div>
+                <button class="btn ${p.featured ? 'btn-primary' : ''}" style="width:100%" onclick="buyPlan('${p.id}')">Đăng ký gói này</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Lịch sử gói tập của tôi (UC-03)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã đơn</th><th>Gói tập</th><th>Giá trị</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                ${state.memberships.filter(m => m.member === state.member.name).map(m => `
+                  <tr><td class="mono"><strong>${m.id}</strong></td><td>${m.plan}</td><td><strong>${vnd(m.price)}</strong></td><td>${m.date}</td><td>${badge(m.status)}</td></tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewTrainer() {
+      const cur = state.sessions.find(s => s.id === state.trainerSessionId) || state.sessions[0];
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-07 · UC-08 · Quy tắc NoShow QT5</span>
+            <h1 class="page-title">Lịch dạy &amp; Điểm danh học viên</h1>
+            <p class="page-sub">Kết thúc buổi lớp để hệ thống tự chốt NoShow cho học viên chưa Check-in.</p>
+          </div>
+        </div>
+        <div class="bento-main">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">${cur.title}</div>
+                <div class="card-desc">${cur.time} · ${cur.room} · ${cur.booked}/${cur.capacity} học viên</div>
+              </div>
+              <button class="btn btn-primary btn-sm" ${cur.ended ? 'disabled' : ''} onclick="endSession(${cur.id})">
+                ${cur.ended ? 'Đã kết thúc lớp' : 'Kết thúc lớp & Chốt NoShow'}
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã HV</th><th>Họ tên</th><th>Trạng thái</th><th>NoShow (30 ngày)</th></tr></thead>
+                <tbody>
+                  ${cur.roster.length ? cur.roster.map(r => `
+                    <tr>
+                      <td class="mono">${r.id}</td>
+                      <td><strong>${r.name}</strong></td>
+                      <td>${badge(r.status)}</td>
+                      <td><span class="badge ${r.noShows >= 3 ? 'b-danger' : 'b-neutral'}">${r.noShows}/3 lần</span> ${r.noShows >= 3 ? '<span style="font-size:11.5px;color:var(--danger-text);font-weight:600;margin-left:6px">Khóa 7 ngày</span>' : ''}</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted)">Chưa có học viên đăng ký.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Lớp được phân công</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+              ${state.sessions.map(s => `
+                <button class="btn" style="height:auto;padding:12px 14px;justify-content:space-between;text-align:left;border-color:${s.id === cur.id ? 'var(--accent)' : 'var(--border)'};background:${s.id === cur.id ? 'var(--accent-soft)' : 'var(--surface)'}" onclick="state.trainerSessionId=${s.id}; renderPage()">
+                  <div>
+                    <div style="font-weight:700">${s.title}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted)">${s.time} · ${s.booked}/${s.capacity} HV</div>
+                  </div>
+                  ${s.ended ? '<span class="badge b-success">Đã chốt</span>' : '<span class="badge b-accent">Đang mở</span>'}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewAdminCheckin() {
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-10 · POST /api/check-ins</span>
+            <h1 class="page-title">Quét QR Check-in tại quầy</h1>
+            <p class="page-sub">Xác thực 1 lần qua Redis GETDEL, kiểm tra gói Active (QT1) và khung giờ ±15 phút (QT6).</p>
+          </div>
+        </div>
+        <div class="bento-main">
+          <div class="card">
+            <div class="card-head"><div class="card-title">${ICONS.scan} Bộ quét mã QR Lễ tân</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Mã Token QR của Hội viên</label>
+                <div style="display:flex;gap:8px">
+                  <input id="adminQrInput" class="input mono" style="flex:1" placeholder="GYMHUB-QR-..." />
+                  <button class="btn btn-primary" onclick="scanQr()">Quét Check-in</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+                <button class="btn btn-sm" onclick="document.getElementById('adminQrInput').value=state.qrToken">Dán mã QR hiện tại của Hội viên</button>
+                <button class="btn btn-sm" onclick="document.getElementById('adminQrInput').value='GYMHUB-QR-EXPIRED0000'">Thử mã hết hạn (410)</button>
+              </div>
+              <div id="scanResult">
+                <div class="alert alert-accent"><div>Bấm <strong>Dán mã QR hiện tại của Hội viên</strong> → <strong>Quét Check-in</strong>. Sau đó bấm quét lại lần 2 để test lỗi <code class="mono">410 Gone</code>!</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Lịch sử Check-in hôm nay</div><span class="badge b-success">${state.checkins.length} lượt</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Giờ</th><th>Hội viên</th><th>Lớp</th><th>Xác thực</th></tr></thead>
+                <tbody>
+                  ${state.checkins.map(l => `
+                    <tr><td class="mono">${l.time}</td><td><strong>${l.member}</strong></td><td>${l.session}</td><td style="font-size:12px;color:var(--success-text)">${l.note}</td></tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewAdminPayments() {
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-09 · POST /api/memberships/{id}/confirm-payment</span>
+            <h1 class="page-title">Xác nhận thanh toán gói tập</h1>
+            <p class="page-sub">Duyệt các đơn đăng ký từ PendingPayment sang Active.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Danh sách đơn đăng ký</div>
+            <span class="badge b-warning">${state.memberships.filter(m => m.status === 'PendingPayment').length} chờ duyệt</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã đơn</th><th>Hội viên</th><th>Gói tập</th><th>Số tiền</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead>
+              <tbody>
+                ${state.memberships.map(m => `
+                  <tr>
+                    <td class="mono"><strong>${m.id}</strong></td>
+                    <td>${m.member}</td>
+                    <td>${m.plan}</td>
+                    <td><strong>${vnd(m.price)}</strong></td>
+                    <td>${badge(m.status)}</td>
+                    <td style="text-align:right">
+                      ${m.status === 'PendingPayment'
+                        ? `<button class="btn btn-sm btn-success" onclick="confirmPay('${m.id}')">${ICONS.check} Xác nhận</button>`
+                        : '<span style="font-size:12px;color:var(--text-muted)">Đã kích hoạt</span>'}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewAdminSessions() {
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-11 · POST /api/admin/sessions</span>
+            <h1 class="page-title">Quản lý lịch buổi lớp</h1>
+            <p class="page-sub">Tạo buổi lớp mới có kiểm tra trùng lịch HLV (QT3) và xóa Redis Cache.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('createSessionModal')">${ICONS.plus} Tạo buổi lớp mới</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Buổi lớp</th><th>Loại</th><th>HLV</th><th>Khung giờ</th><th>Phòng</th><th>Sức chứa</th></tr></thead>
+              <tbody>
+                ${state.sessions.map(s => `
+                  <tr>
+                    <td><strong>${s.title}</strong></td>
+                    <td><span class="badge b-accent">${s.type}</span></td>
+                    <td>${s.trainer}</td>
+                    <td>${s.time}</td>
+                    <td>${s.room}</td>
+                    <td><strong>${s.booked}/${s.capacity}</strong> ${s.waitlist ? `<span class="badge b-warning">+${s.waitlist} chờ</span>` : ''}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewAdminReports() {
+      const rows = [
+        { name: 'Cycling', fill: 96, attend: 86, count: 18 },
+        { name: 'HIIT', fill: 92, attend: 89, count: 24 },
+        { name: 'Yoga', fill: 86, attend: 94, count: 30 },
+        { name: 'Pilates', fill: 81, attend: 95, count: 20 },
+        { name: 'Boxing', fill: 74, attend: 91, count: 16 }
+      ];
+      return `
+        <div class="page-head">
+          <div>
+            <span class="page-kicker">UC-12 · GET /api/admin/reports/attendance</span>
+            <h1 class="page-title">Báo cáo Lấp đầy &amp; Chuyên cần</h1>
+            <p class="page-sub">Thống kê SQL JOIN + GROUP BY theo loại lớp trong tháng 12/2026.</p>
+          </div>
+          <button class="btn" onclick="toast('Xuất báo cáo', 'Đã xuất file CSV báo cáo tháng 12/2026 (mô phỏng).', 'success')">Xuất CSV</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi"><div class="kpi-top"><span>Tỷ lệ lấp đầy TB</span><span class="badge b-success">+6.4%</span></div><div class="kpi-val">85.8%</div><div class="bar-track"><div class="bar-fill" style="width:85.8%"></div></div></div>
+          <div class="kpi"><div class="kpi-top"><span>Check-in thực tế</span><span class="badge b-success">Ổn định</span></div><div class="kpi-val">91.0%</div><div class="bar-track"><div class="bar-fill" style="width:91%"></div></div></div>
+          <div class="kpi"><div class="kpi-top"><span>Tỷ lệ NoShow</span><span class="badge b-warning">-2.1%</span></div><div class="kpi-val">4.2%</div><div class="bar-track"><div class="bar-fill warn" style="width:14%"></div></div></div>
+          <div class="kpi"><div class="kpi-top"><span>Đôn hàng chờ</span><span class="badge b-accent">Kafka</span></div><div class="kpi-val">38 <span style="font-size:14px;font-weight:500;color:var(--text-muted)">lượt</span></div><div class="kpi-foot"><span>Tỷ lệ nhận chỗ 94%</span></div></div>
+        </div>
+
+        <div class="bento-main">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Biểu đồ tỷ lệ lấp đầy theo loại lớp</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              ${rows.map(r => `
+                <div style="display:grid;grid-template-columns:86px 1fr 48px;align-items:center;gap:14px;font-size:13px">
+                  <strong>${r.name}</strong>
+                  <div class="bar-track" style="height:10px"><div class="bar-fill" style="width:${r.fill}%"></div></div>
+                  <strong class="mono" style="text-align:right">${r.fill}%</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Chi tiết chuyên cần</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Loại lớp</th><th>Số buổi</th><th>Lấp đầy</th><th>Chuyên cần</th></tr></thead>
+                <tbody>
+                  ${rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.count}</td><td><span class="badge b-accent">${r.fill}%</span></td><td><span class="badge b-success">${r.attend}%</span></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Modals & Ctrl+K
+    // =========================================================================
+    const CMDS = [
+      { label: 'Tổng quan Hội viên (UC-03)', role: 'member', page: 'dashboard', tag: 'Member' },
+      { label: 'Lịch lớp & Đặt chỗ / Hàng chờ (UC-01b, UC-04)', role: 'member', page: 'schedule', tag: 'Member' },
+      { label: 'Mã QR Check-in động 60s (UC-06)', role: 'member', page: 'qr', tag: 'Member' },
+      { label: 'Mua gói tập & Mã giảm giá (UC-02)', role: 'member', page: 'memberships', tag: 'Member' },
+      { label: 'Lịch dạy & Chốt NoShow (UC-07, UC-08)', role: 'trainer', page: 'trainer', tag: 'Trainer' },
+      { label: 'Quét QR Check-in tại quầy (UC-10)', role: 'admin', page: 'admin-checkin', tag: 'Admin' },
+      { label: 'Xác nhận thanh toán gói (UC-09)', role: 'admin', page: 'admin-payments', tag: 'Admin' },
+      { label: 'Quản lý & Tạo buổi lớp (UC-11)', role: 'admin', page: 'admin-sessions', tag: 'Admin' },
+      { label: 'Báo cáo thống kê chuyên cần (UC-12)', role: 'admin', page: 'admin-reports', tag: 'Admin' }
+    ];
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openCmd() {
+      openModal('cmdModal');
+      const inp = document.getElementById('cmdInput');
+      inp.value = ''; renderCmdList('');
+      setTimeout(() => inp.focus(), 40);
+    }
+    function renderCmdList(q) {
+      const t = q.toLowerCase();
+      const res = CMDS.filter(c => c.label.toLowerCase().includes(t) || c.tag.toLowerCase().includes(t));
+      document.getElementById('cmdList').innerHTML = res.map(c => `
+        <button class="cmd-item" onclick="closeModal('cmdModal'); switchRole('${c.role}'); navigate('${c.page}')">
+          <span>${c.label}</span><span class="badge b-neutral">${c.tag}</span>
+        </button>
+      `).join('') || '<div style="padding:16px;text-align:center;color:var(--text-muted)">Không tìm thấy kết quả.</div>';
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      else if (e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(m => m.classList.remove('open'));
+    });
+
+    renderSidebar();
+    renderPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Ba phần cốt lõi của đề:
+
+Giới hạn tài nguyên: lớp đủ chỗ thì vào hàng chờ, không đặt 2 lớp trùng giờ, phải còn gói mới được đặt.
+Vòng đời trạng thái: một lượt đặt chỗ đi từ Đã đặt → Đã check-in, hoặc Đã huỷ, hoặc Vắng mặt. Vắng 3 lần trong 30 ngày thì bị khoá đặt lớp 7 ngày.
+QR động 60 giây: server sinh một mã ngẫu nhiên, lưu vào Redis với thời hạn 60 giây. Khi quét, server dùng lệnh GETDEL (đọc và xoá trong một bước) nên mỗi mã chỉ dùng được 1 lần. Phần này khớp với Ch5.4 QR check-in và Redis ở BT03.

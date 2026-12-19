@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymHub – Giải thích Chi tiết Tất cả API & Luồng chạy</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --get: #0284c7;
+      --get-bg: #e0f2fe;
+      --post: #059669;
+      --post-bg: #d1fae5;
+      --admin: #7c3aed;
+      --admin-bg: #ede9fe;
+      --member: #2563eb;
+      --member-bg: #dbeafe;
+      --public: #475569;
+      --public-bg: #e2e8f0;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --get: #38bdf8;
+      --get-bg: #0c4a6e;
+      --post: #34d399;
+      --post-bg: #064e3b;
+      --admin: #a78bfa;
+      --admin-bg: #4c1d95;
+      --member: #60a5fa;
+      --member-bg: #1e3a8a;
+      --public: #cbd5e1;
+      --public-bg: #334155;
+      --warn: #fbbf24;
+      --warn-bg: #78350f;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .header h1 { font-size: 1.45rem; font-weight: 800; }
+    .header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--get); color: var(--get); }
+    .btn.active { background: var(--get); color: #fff; border-color: var(--get); }
+
+    /* Filter bar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .search-box {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      min-width: 240px;
+    }
+
+    /* Quick Index */
+    .quick-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+    .quick-nav h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--muted); }
+    .nav-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-chip {
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .nav-chip:hover { border-color: var(--get); color: var(--get); }
+
+    /* API Card */
+    .api-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .api-head {
+      padding: 16px 22px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .api-title-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .method {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+    .m-get { background: var(--get-bg); color: var(--get); }
+    .m-post { background: var(--post-bg); color: var(--post); }
+    .endpoint {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .role-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .r-public { background: var(--public-bg); color: var(--public); }
+    .r-member { background: var(--member-bg); color: var(--member); }
+    .r-admin { background: var(--admin-bg); color: var(--admin); }
+
+    .api-body { padding: 20px 22px; }
+    .api-desc { font-size: 0.96rem; margin-bottom: 16px; color: var(--text); font-weight: 500; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+    .sub-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+    .sub-box h4 {
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .decode-list, .flow-list { padding-left: 18px; font-size: 0.89rem; color: var(--muted); }
+    .decode-list li, .flow-list li { margin-bottom: 7px; }
+    .decode-list strong, .flow-list strong { color: var(--text); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.84em;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .io-box {
+      margin-top: 14px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .status-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .st-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .st-ok { color: var(--post); }
+    .st-err { color: var(--warn); }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      .toolbar, .actions, .quick-nav { display: none; }
+      .api-card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1>🔌 GymHub — Giải thích Chi tiết Tất cả API &amp; Luồng chạy</h1>
+        <p>Giải mã từng khúc URL + Luồng hoạt động 5 bước (Frontend → Nginx → .NET 10 → PostgreSQL / Redis / Kafka)</p>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="toggleTheme()">🌙 Đổi giao diện</button>
+        <button class="btn" onclick="window.print()">🖨️ In / Xuất PDF</button>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="toolbar">
+      <div class="filter-group">
+        <button class="btn active" onclick="filterRole('all', this)">Tất cả (15)</button>
+        <button class="btn" onclick="filterRole('public', this)">Công khai / Auth</button>
+        <button class="btn" onclick="filterRole('member', this)">Member (Hội viên)</button>
+        <button class="btn" onclick="filterRole('admin', this)">Admin (Quản trị / Lễ tân)</button>
+      </div>
+      <input type="text" class="search-box" id="searchInput" placeholder="🔍 Tìm endpoint (vd: qr, cancel, sessions...)" oninput="searchEndpoints()" />
+    </div>
+
+    <!-- Quick Nav -->
+    <div class="quick-nav">
+      <h3>Đi nhanh tới API:</h3>
+      <div class="nav-chips" id="quickNav"></div>
+    </div>
+
+    <!-- API Cards Container -->
+    <div id="apiList"></div>
+  </div>
+
+  <script>
+    const apis = [
+      {
+        id: "auth-register",
+        method: "POST",
+        endpoint: "/api/auth/register",
+        role: "public",
+        roleLabel: "Công khai",
+        title: "Đăng ký tài khoản hội viên mới",
+        decode: [
+          "<code>POST</code>: Hành động tạo tài khoản mới (gửi dữ liệu trong Body JSON).",
+          "<code>/api</code>: Tiền tố gọi Backend API.",
+          "<code>/auth</code>: Nhóm chức năng xác thực (Authentication).",
+          "<code>/register</code>: Hành động đăng ký."
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Form đăng ký kiểm tra bằng <code>zod</code> (họ tên, email, mật khẩu) → gửi <code>POST</code>.",
+          "<strong>Nginx &amp; API:</strong> Chuyển vào <code>AuthController</code>. Không yêu cầu JWT.",
+          "<strong>Application:</strong> Kiểm tra email đã tồn tại chưa (trùng → <code>409 Conflict</code>).",
+          "<strong>Security:</strong> Băm mật khẩu bằng thuật toán <strong>Argon2id</strong> (không bao giờ lưu mật khẩu thô).",
+          "<strong>PostgreSQL:</strong> Lưu <code>User</code> + <code>Member</code> mới (role mặc định = <code>Member</code>), trả về <code>201 Created</code>."
+        ],
+        io: `Request Body:\n{\n  "fullName": "Nguyễn Văn An",\n  "email": "an@gmail.com",\n  "password": "StrongPassword123!"\n}`,
+        statuses: ["201 Created", "400 Dữ liệu sai", "409 Email đã tồn tại"]
+      },
+      {
+        id: "auth-login",
+        method: "POST",
+        endpoint: "/api/auth/login",
+        role: "public",
+        roleLabel: "Công khai (Rate Limit 5/phút)",
+        title: "Đăng nhập lấy JWT Access Token + Refresh Token",
+        decode: [
+          "<code>POST</code>: Gửi email + mật khẩu lên server để xác thực.",
+          "<code>/api/auth</code>: Nhóm xác thực.",
+          "<code>/login</code>: Hành động đăng nhập."
+        ],
+        flow: [
+          "<strong>Nginx Rate Limit:</strong> Chặn tối đa <strong>5 lần/phút</strong> theo IP để chống dò mật khẩu (vượt quá → <code>429</code>).",
+          "<strong>Controller:</strong> Đọc email &amp; password từ Body JSON.",
+          "<strong>Application:</strong> Tìm user trong PostgreSQL và đối chiếu mật khẩu bằng <strong>Argon2id</strong>.",
+          "<strong>Token:</strong> Sinh <strong>Access Token (JWT ~15 phút)</strong> chứa userId + role, và <strong>Refresh Token (~7 ngày)</strong>.",
+          "<strong>Response:</strong> Trả Access Token trong JSON Body; gắn Refresh Token vào <strong>Cookie HttpOnly</strong> (JS không đọc trộm được)."
+        ],
+        io: `Response 200 OK:\n{\n  "accessToken": "eyJhbGciOi...",\n  "expiresIn": 900,\n  "user": { "fullName": "Nguyễn Văn An", "role": "Member" }\n}\n+ Set-Cookie: refreshToken=...; HttpOnly; Secure`,
+        statuses: ["200 OK", "401 Sai mật khẩu", "429 Quá 5 lần/phút"]
+      },
+      {
+        id: "auth-refresh",
+        method: "POST",
+        endpoint: "/api/auth/refresh",
+        role: "public",
+        roleLabel: "Tất cả (Khi hết hạn JWT)",
+        title: "Xin cấp lại Access Token mới mà không cần đăng nhập lại",
+        decode: [
+          "<code>POST</code>: Yêu cầu đổi lấy token mới.",
+          "<code>/api/auth/refresh</code>: Hành động làm mới phiên đăng nhập."
+        ],
+        flow: [
+          "<strong>Axios Interceptor (FE):</strong> Khi gọi API bị trả về <code>401</code> (JWT 15 phút đã hết hạn), Axios tự động gọi ngầm <code>POST /api/auth/refresh</code>.",
+          "<strong>Cookie:</strong> Trình duyệt tự động đính kèm <strong>Refresh Token</strong> từ Cookie <code>HttpOnly</code>.",
+          "<strong>Application:</strong> Kiểm tra Refresh Token trong DB/Redis còn hạn và chưa bị thu hồi không.",
+          "<strong>Rotate:</strong> Sinh Access Token mới (15 phút) + Refresh Token mới.",
+          "<strong>FE Retry:</strong> Axios lấy Access Token mới gắn lại vào request cũ đang bị lỗi 401 và gọi lại mượt mà."
+        ],
+        io: `Request: (Tự động gửi Cookie refreshToken HttpOnly)\nResponse 200 OK: { "accessToken": "eyJhbGciOi...(mới)" }`,
+        statuses: ["200 OK", "401 Refresh Token hết hạn (buộc đăng nhập lại)"]
+      },
+      {
+        id: "class-types",
+        method: "GET",
+        endpoint: "/api/class-types/{slug}",
+        role: "public",
+        roleLabel: "Công khai (Redis Cache)",
+        title: "Xem danh sách loại lớp (/api/class-types) hoặc chi tiết 1 loại lớp theo slug",
+        decode: [
+          "<code>GET</code>: Chỉ đọc dữ liệu, không sửa đổi DB.",
+          "<code>/api/class-types</code>: Tài nguyên là các khuôn lớp (Yoga, Zumba, Boxing).",
+          "<code>/{slug}</code>: Đường dẫn thân thiện SEO (vd: <code>yoga-co-ban</code>) thay vì ID khó nhớ."
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Mở trang <code>/lop-hoc</code> hoặc <code>/lop-hoc/yoga-co-ban</code> → gọi <code>GET</code>.",
+          "<strong>Redis Cache (Cache-Aside):</strong> API kiểm tra trong Redis trước. Nếu có sẵn → trả về ngay (cực nhanh, không chạm DB).",
+          "<strong>PostgreSQL:</strong> Nếu Redis chưa có (cache miss) → truy vấn bảng <code>class_types</code> → lưu vào Redis rồi trả về.",
+          "<strong>Lỗi 404:</strong> Nếu nhập sai slug (vd: <code>/lop-hoc/abc-xyz</code>), API trả <code>404</code> để Frontend hiện trang 404 (đúng yêu cầu IN4529)."
+        ],
+        io: `GET /api/class-types/yoga-co-ban\nResponse 200 OK:\n{\n  "id": "...",\n  "name": "Yoga cơ bản",\n  "slug": "yoga-co-ban",\n  "description": "Phù hợp người mới..."\n}`,
+        statuses: ["200 OK", "404 Không tìm thấy slug"]
+      },
+      {
+        id: "sessions-list",
+        method: "GET",
+        endpoint: "/api/sessions?from=&to=&type=&trainer=&page=",
+        role: "public",
+        roleLabel: "Công khai",
+        title: "Tìm kiếm, lọc và phân trang lịch các buổi lớp cụ thể",
+        decode: [
+          "<code>GET</code>: Tra cứu lịch học.",
+          "<code>/api/sessions</code>: Tài nguyên là các buổi lớp cụ thể (<code>ClassSession</code>).",
+          "<code>?from=&amp;to=&amp;type=&amp;trainer=&amp;page=</code>: <strong>Query Parameters</strong> để lọc từ ngày–đến ngày, loại lớp, HLV và số trang."
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Khi hội viên chọn bộ lọc <i>\"Yoga, thứ 6\"</i>, FE ghép thành query string và gọi <code>GET</code>.",
+          "<strong>Controller:</strong> ASP.NET Core tự động map các tham số sau dấu <code>?</code> vào <code>SessionFilterDto</code>.",
+          "<strong>Redis / PostgreSQL:</strong> Truy vấn <code>class_sessions</code> kết hợp đếm số lượng <code>Booked</code> hiện tại của từng buổi.",
+          "<strong>Response:</strong> Trả về danh sách buổi học kèm số chỗ còn trống (vd: <code>12/15 chỗ</code>) để FE hiện nút <i>\"Đặt chỗ\"</i> hoặc <i>\"Vào hàng chờ\"</i>."
+        ],
+        io: `GET /api/sessions?from=2026-12-20&type=yoga-co-ban&page=1\nResponse 200 OK:\n{\n  "items": [{ "id": "...", "startsAt": "18:00", "capacity": 15, "bookedCount": 12 }],\n  "totalCount": 8\n}`,
+        statuses: ["200 OK"]
+      },
+      {
+        id: "memberships-buy",
+        method: "POST",
+        endpoint: "/api/memberships",
+        role: "member",
+        roleLabel: "Member",
+        title: "Hội viên mua gói tập (tạo hợp đồng chờ thanh toán)",
+        decode: [
+          "<code>POST</code>: Tạo mới một bản ghi <code>Membership</code>.",
+          "<code>/api/memberships</code>: Tài nguyên gói của hội viên.",
+          "<i>(Không có {id} vì đây là tạo mới hoàn toàn).</i>"
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Hội viên chọn <code>planId</code> (VD: Gói 1 tháng) và mã khuyến mãi/đối tượng (nếu có) → bấm <i>\"Mua gói\"</i>.",
+          "<strong>Auth:</strong> Hệ thống lấy <code>memberId</code> trực tiếp từ JWT Token (không tin ID gửi từ client).",
+          "<strong>Pattern Strategy &amp; Factory:</strong> Dùng <code>IPricingStrategy</code> tính giá (thường / SV -20%) và <code>MembershipFactory.Create()</code> tạo gói ở trạng thái <strong><code>PendingPayment</code></strong>.",
+          "<strong>PostgreSQL:</strong> Lưu bảng <code>memberships</code>, trả về <code>201 Created</code> kèm số tiền &amp; thông tin chuyển khoản."
+        ],
+        io: `Request Body:\n{ "planId": "3fa85f64-...", "promoCode": "SINHVIEN" }\nResponse 201 Created:\n{ "membershipId": "...", "finalPrice": 400000, "status": "PendingPayment" }`,
+        statuses: ["201 Created", "401 Chưa đăng nhập", "404 Plan không tồn tại"]
+      },
+      {
+        id: "memberships-confirm",
+        method: "POST",
+        endpoint: "/api/memberships/{id}/confirm-payment",
+        role: "admin",
+        roleLabel: "Admin",
+        title: "Admin xác nhận đã thu tiền → kích hoạt gói Active",
+        decode: [
+          "<code>POST</code>: Hành động thay đổi trạng thái gói.",
+          "<code>/api/memberships/{id}</code>: Chỉ định đúng hợp đồng gói tập cần kích hoạt.",
+          "<code>/confirm-payment</code>: Động từ xác nhận đã thanh toán."
+        ],
+        flow: [
+          "<strong>Auth:</strong> Bắt buộc token có role <strong><code>Admin</code></strong> (Member tự gọi vào sẽ bị chặn <code>403</code>).",
+          "<strong>Application:</strong> Tìm <code>Membership</code> theo <code>{id}</code> trong PostgreSQL.",
+          "<strong>Domain:</strong> Gọi <code>membership.Activate()</code> → kiểm tra phải đang ở <code>PendingPayment</code>, chuyển sang <strong><code>Active</code></strong>, tính <code>StartDate = today</code> và <code>EndDate = today + DurationDays</code>.",
+          "<strong>PostgreSQL:</strong> Lưu cập nhật, trả về <code>200 OK</code>. Từ lúc này hội viên mới đặt lớp được (QT1)."
+        ],
+        io: `POST /api/memberships/9b12a34c-.../confirm-payment\nResponse 200 OK:\n{ "status": "Active", "startDate": "2026-12-15", "endDate": "2027-01-14" }`,
+        statuses: ["200 OK", "400 Gói đã kích hoạt rồi", "403 Không phải Admin", "404 Không thấy gói"]
+      },
+      {
+        id: "bookings-create",
+        method: "POST",
+        endpoint: "/api/sessions/{id}/bookings",
+        role: "member",
+        roleLabel: "Member",
+        title: "Đặt chỗ vào buổi lớp (hoặc vào hàng chờ nếu hết chỗ)",
+        decode: [
+          "<code>POST</code>: Tạo phiếu đặt chỗ mới.",
+          "<code>/api/sessions/{id}</code>: Chỉ định buổi lớp muốn đặt.",
+          "<code>/bookings</code>: Hành động tạo booking thuộc buổi lớp <code>{id}</code> đó."
+        ],
+        flow: [
+          "<strong>Auth &amp; Lock:</strong> Lấy <code>memberId</code> từ JWT. Mở Transaction kèm <strong>khóa dòng (<code>SELECT ... FOR UPDATE</code>)</strong> trên <code>ClassSession</code> để 2 người bấm cùng lúc không bị lố sức chứa.",
+          "<strong>Domain (<code>ClassSession.Book</code>):</strong> Kiểm tra lần lượt <strong>QT5</strong> (có bị khóa 7 ngày không → <code>403</code>), <strong>QT1</strong> (có gói <code>Active</code> không → <code>403</code>), <strong>QT3</strong> (có trùng giờ lớp khác không → <code>409</code>), <strong>QT2</strong> (còn chỗ không).",
+          "<strong>Rẽ nhánh:</strong> Còn chỗ → tạo <code>Booking = Booked</code>. Hết chỗ → tạo <code>WaitlistEntry = Waitlisted</code> (nếu chọn vào hàng chờ) hoặc trả <code>409</code>.",
+          "<strong>Kafka Worker:</strong> Nếu <code>Booked</code>, đẩy sự kiện sang Kafka để Worker gửi email xác nhận bất đồng bộ."
+        ],
+        io: `POST /api/sessions/123/bookings\nResponse 201 Created:\n{ "bookingId": "...", "status": "Booked" }  // hoặc "Waitlisted"`,
+        statuses: ["201 Created", "403 Hết gói / Bị khóa 7 ngày", "409 Trùng giờ / Hết chỗ"]
+      },
+      {
+        id: "bookings-cancel",
+        method: "POST",
+        endpoint: "/api/bookings/{id}/cancel",
+        role: "member",
+        roleLabel: "Member",
+        title: "Hủy đặt chỗ & Tự động đẩy người đầu hàng chờ lên Booked",
+        decode: [
+          "<code>POST</code>: Thay đổi trạng thái phiếu đặt chỗ.",
+          "<code>/api/bookings/{id}</code>: Phiếu đặt chỗ cần hủy.",
+          "<code>/cancel</code>: Động từ hủy (thay cho <code>DELETE</code>)."
+        ],
+        flow: [
+          "<strong>Auth:</strong> Kiểm tra phiếu <code>{id}</code> có đúng là của <code>memberId</code> trong JWT không (tránh hủy giùm người khác).",
+          "<strong>Domain (<code>booking.Cancel</code>):</strong> Kiểm tra <strong>QT4</strong>: phải hủy trước giờ học <strong>≥ 2 tiếng</strong> (muộn hơn → ném lỗi <code>400</code>).",
+          "<strong>Observer Event:</strong> Chuyển trạng thái sang <code>Cancelled</code> và phát sự kiện <code>BookingCancelled</code>.",
+          "<strong>Handler 1 (DB):</strong> Tự động tìm người đứng thứ 1 trong <code>WaitlistEntry</code> của buổi đó → đôn lên thành <strong><code>Booked</code></strong>.",
+          "<strong>Handler 2 (Kafka):</strong> Gửi sự kiện vào topic <code>booking-events</code> để Worker gửi email <i>\"Bạn đã có chỗ\"</i> cho người được đôn."
+        ],
+        io: `POST /api/bookings/456/cancel\nResponse 200 OK: { "status": "Cancelled" }`,
+        statuses: ["200 OK", "400 Muộn hơn 2 tiếng (QT4)", "403 Không phải chủ booking"]
+      },
+      {
+        id: "me-history",
+        method: "GET",
+        endpoint: "/api/me/bookings & /api/me/memberships",
+        role: "member",
+        roleLabel: "Member",
+        title: "Xem danh sách lịch sử đặt lớp và gói tập của chính mình",
+        decode: [
+          "<code>GET</code>: Chỉ đọc dữ liệu cá nhân.",
+          "<code>/api/me</code>: Quy ước đại diện cho <strong>người dùng đang đăng nhập</strong> (lấy ID từ JWT, không cần truyền <code>/users/{id}</code> lên URL để tránh lộ ID).",
+          "<code>/bookings</code> &amp; <code>/memberships</code>: Danh sách đặt chỗ và gói tập của tôi."
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Khi mở trang <i>\"Lịch sử tập\"</i> hoặc <i>\"Gói của tôi\"</i>, FE gửi <code>GET</code> kèm Header <code>Authorization: Bearer &lt;token&gt;</code>.",
+          "<strong>Controller:</strong> Đọc <code>userId</code> từ Claims bên trong JWT.",
+          "<strong>PostgreSQL:</strong> Truy vấn các bản ghi có <code>member_id = userId</code> (sắp xếp mới nhất lên trước).",
+          "<strong>Response:</strong> Trả về JSON danh sách kèm trạng thái (<code>Booked</code>, <code>CheckedIn</code>, <code>NoShow</code>, <code>Active</code>...)."
+        ],
+        io: `GET /api/me/bookings\nResponse 200 OK: [ { "id": "...", "className": "Yoga cơ bản", "status": "Booked" } ]`,
+        statuses: ["200 OK", "401 Chưa đăng nhập"]
+      },
+      {
+        id: "me-entry-qr",
+        method: "GET",
+        endpoint: "/api/me/entry-qr",
+        role: "member",
+        roleLabel: "Member",
+        title: "Lấy mã QR động vào cổng (sống 60 giây)",
+        decode: [
+          "<code>GET</code>: Yêu cầu cấp mã QR hiện tại để hiển thị.",
+          "<code>/api/me</code>: Của chính hội viên đang đăng nhập.",
+          "<code>/entry-qr</code>: Mã QR vào cổng."
+        ],
+        flow: [
+          "<strong>Frontend:</strong> Hội viên bấm <i>\"QR vào cổng\"</i>. React dùng <code>useEffect</code> + <code>setInterval</code> đếm ngược 60s.",
+          "<strong>API:</strong> Sinh chuỗi <strong>token ngẫu nhiên 32 byte</strong> (không đưa thẳng <code>memberId</code> vào QR để chống làm giả).",
+          "<strong>Redis:</strong> Lưu <code>SET qr:{token} = memberId EX 60</code> (tự động hết hạn và biến mất sau đúng 60 giây).",
+          "<strong>Response:</strong> Trả về <code>token</code> + <code>expiresAt</code>. FE vẽ thành hình QR. Hết 60s, FE tự gọi lại API này để lấy mã mới."
+        ],
+        io: `Response 200 OK:\n{\n  "token": "f8a9c1e2...32bytes...",\n  "expiresAt": "2026-12-15T13:01:00Z"\n}`,
+        statuses: ["200 OK", "401 Chưa đăng nhập"]
+      },
+      {
+        id: "check-ins",
+        method: "POST",
+        endpoint: "/api/check-ins",
+        role: "admin",
+        roleLabel: "Admin",
+        title: "Admin quét mã QR tại quầy để cho hội viên vào cổng (QT6)",
+        decode: [
+          "<code>POST</code>: Ghi nhận một lượt check-in mới.",
+          "<code>/api/check-ins</code>: Tài nguyên lượt vào cổng (<code>CheckIn</code>)."
+        ],
+        flow: [
+          "<strong>Frontend (Admin):</strong> Quét mã QR từ điện thoại hội viên → gửi chuỗi <code>token</code> trong Body lên API.",
+          "<strong>Redis <code>GETDEL</code>:</strong> API chạy lệnh nguyên tử <code>GETDEL qr:{token}</code> (vừa đọc <code>memberId</code> vừa xóa token trong 1 bước). Nếu không thấy (hết 60s hoặc đã bị quét rồi) → trả ngay <strong><code>410 Gone</code></strong>.",
+          "<strong>Kiểm QT1:</strong> Kiểm tra hội viên có <code>Membership</code> đang <code>Active</code> không (hết hạn → <code>403</code>).",
+          "<strong>Kiểm QT6:</strong> Tìm xem hội viên có <code>Booking = Booked</code> nào bắt đầu trong khung <strong><code>±15 phút</code></strong> không → có thì chuyển thành <strong><code>CheckedIn</code></strong>.",
+          "<strong>PostgreSQL:</strong> Lưu bản ghi <code>CheckIn</code> và trả về <code>201 Created</code> (mở cổng)."
+        ],
+        io: `Request Body: { "token": "f8a9c1e2..." }\nResponse 201 Created: { "memberName": "Nguyễn Văn An", "bookingUpdated": true }`,
+        statuses: ["201 Check-in thành công", "403 Gói hết hạn", "410 Mã hết hạn hoặc đã dùng"]
+      },
+      {
+        id: "admin-sessions-create",
+        method: "POST",
+        endpoint: "/api/admin/sessions",
+        role: "admin",
+        roleLabel: "Admin",
+        title: "Admin xếp lịch tạo buổi lớp mới (ClassSession)",
+        decode: [
+          "<code>POST</code>: Tạo mới một buổi lớp.",
+          "<code>/api/admin</code>: Phân vùng quyền Quản trị viên (kiểm tra role Admin).",
+          "<code>/sessions</code>: Tài nguyên buổi lớp."
+        ],
+        flow: [
+          "<strong>Auth:</strong> Kiểm tra JWT phải có role <code>Admin</code> (không phải → <code>403</code>).",
+          "<strong>Application:</strong> Kiểm tra <code>ClassTypeId</code>, <code>TrainerId</code> có tồn tại và <code>StartsAt &lt; EndsAt</code>.",
+          "<strong>Kiểm QT3:</strong> Truy vấn PostgreSQL xem HLV đó có buổi dạy nào khác bị giao giờ với <code>[StartsAt, EndsAt)</code> không (trùng → <code>409 Conflict</code>).",
+          "<strong>PostgreSQL &amp; Redis:</strong> Lưu <code>ClassSession</code> mới và xóa cache danh sách lịch lớp.",
+          "<strong>Response:</strong> Trả về <code>201 Created</code>."
+        ],
+        io: `Request Body:\n{\n  "classTypeId": "...", "trainerId": "...",\n  "startsAt": "2026-12-20T18:00:00Z", "endsAt": "2026-12-20T19:00:00Z", "capacity": 15\n}`,
+        statuses: ["201 Created", "403 Không phải Admin", "409 HLV bị trùng lịch (QT3)"]
+      },
+      {
+        id: "admin-sessions-update",
+        method: "POST",
+        endpoint: "/api/admin/sessions/{id}/update",
+        role: "admin",
+        roleLabel: "Admin",
+        title: "Admin cập nhật thông tin một buổi lớp cụ thể",
+        decode: [
+          "<code>POST</code>: Hành động cập nhật dữ liệu (thay cho PUT/PATCH).",
+          "<code>/api/admin</code>: Phân vùng quyền <code>Admin</code>.",
+          "<code>/sessions/{id}</code>: Chỉ định đúng ID buổi lớp muốn sửa.",
+          "<code>/update</code>: Động từ hành động cập nhật."
+        ],
+        flow: [
+          "<strong>Controller:</strong> Kiểm tra role <code>Admin</code>, trích xuất <code>{id}</code> từ URL và dữ liệu mới từ JSON Body.",
+          "<strong>Application:</strong> Tìm <code>ClassSession({id})</code> trong PostgreSQL (không thấy → <code>404</code>).",
+          "<strong>Kiểm QT3 &amp; Sức chứa:</strong> Nếu đổi giờ/HLV, kiểm tra HLV mới có trùng lịch không (<code>409</code>). Sức chứa mới không được nhỏ hơn số người đã <code>Booked</code>.",
+          "<strong>PostgreSQL &amp; Redis:</strong> <code>EF Core</code> chạy lệnh <code>UPDATE</code> xuống DB, đồng thời <strong>xóa Redis Cache</strong> của lịch lớp.",
+          "<strong>Response:</strong> Trả về <code>200 OK</code> kèm thông tin mới nhất."
+        ],
+        io: `POST /api/admin/sessions/123/update\nBody: { "trainerId": "...", "startsAt": "...", "capacity": 20 }\nResponse 200 OK`,
+        statuses: ["200 OK", "403 Không phải Admin", "404 Không thấy buổi", "409 Trùng lịch HLV"]
+      },
+      {
+        id: "admin-reports",
+        method: "GET",
+        endpoint: "/api/admin/reports/attendance",
+        role: "admin",
+        roleLabel: "Admin (IN4533 SQL)",
+        title: "Admin xem báo cáo thống kê tỷ lệ lấp đầy & chuyên cần lớp học",
+        decode: [
+          "<code>GET</code>: Chỉ đọc dữ liệu tổng hợp.",
+          "<code>/api/admin</code>: Phân vùng dành riêng cho <code>Admin</code>.",
+          "<code>/reports/attendance</code>: Báo cáo điểm danh / tỷ lệ lấp đầy lớp."
+        ],
+        flow: [
+          "<strong>Auth:</strong> Kiểm tra JWT role <code>Admin</code>.",
+          "<strong>SQL Report (IN4533):</strong> Chạy truy vấn SQL dùng <code>JOIN</code> (giữa <code>class_types</code>, <code>class_sessions</code>, <code>bookings</code>) và <code>GROUP BY</code>.",
+          "<strong>Tính toán:</strong> Tổng hợp số lượt đặt, số lượt <code>CheckedIn</code>, số lượt <code>NoShow</code> và <code>% lấp đầy = CheckedIn / Capacity</code>.",
+          "<strong>Response:</strong> Trả về mảng JSON để Frontend vẽ bảng/biểu đồ trên trang quản trị (Ant Design / shadcn)."
+        ],
+        io: `GET /api/admin/reports/attendance\nResponse 200 OK:\n[\n  { "classType": "Yoga cơ bản", "totalSessions": 10, "booked": 135, "checkedIn": 120, "noShow": 15, "fillRate": 80.0 }\n]`,
+        statuses: ["200 OK", "403 Không phải Admin"]
+      }
+    ];
+
+    let currentRole = "all";
+
+    function renderQuickNav(list) {
+      const nav = document.getElementById("quickNav");
+      nav.innerHTML = list.map(a =>
+        `<a class="nav-chip" href="#${a.id}">${a.method} ${a.endpoint.split("?")[0]}</a>`
+      ).join("");
+    }
+
+    function renderApis() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = apis.filter(a => {
+        const matchRole = currentRole === "all" || a.role === currentRole;
+        const matchQuery = !q || a.endpoint.toLowerCase().includes(q) || a.title.toLowerCase().includes(q);
+        return matchRole && matchQuery;
+      });
+
+      renderQuickNav(filtered);
+
+      const container = document.getElementById("apiList");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="api-card"><div class="api-body">Không tìm thấy API nào khớp với từ khóa.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((a, idx) => `
+        <div class="api-card" id="${a.id}">
+          <div class="api-head">
+            <div class="api-title-wrap">
+              <span class="method ${a.method === 'GET' ? 'm-get' : 'm-post'}">${a.method}</span>
+              <span class="endpoint">${a.endpoint}</span>
+            </div>
+            <span class="role-badge ${a.role === 'admin' ? 'r-admin' : a.role === 'member' ? 'r-member' : 'r-public'}">${a.roleLabel}</span>
+          </div>
+          <div class="api-body">
+            <div class="api-desc">${idx + 1}. ${a.title}</div>
+            <div class="two-col">
+              <div class="sub-box">
+                <h4>🧩 Giải mã từng khúc trên đường dẫn</h4>
+                <ul class="decode-list">
+                  ${a.decode.map(d => `<li>${d}</li>`).join("")}
+                </ul>
+              </div>
+              <div class="sub-box">
+                <h4>⚙️ Luồng chạy thực tế (FE → BE → DB)</h4>
+                <ol class="flow-list">
+                  ${a.flow.map(f => `<li>${f}</li>`).join("")}
+                </ol>
+              </div>
+            </div>
+            <div class="io-box">${a.io}</div>
+            <div class="status-row">
+              ${a.statuses.map(s => `<span class="st-pill ${s.startsWith('2') ? 'st-ok' : 'st-err'}">${s}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterRole(role, btn) {
+      currentRole = role;
+      document.querySelectorAll(".filter-group .btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderApis();
+    }
+
+    function searchEndpoints() {
+      renderApis();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    renderApis();
+  </script>
+</body>
+</html>
