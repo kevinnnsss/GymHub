@@ -1,0 +1,15 @@
+## .NET / Visual Studio / Rider
+[Bb]in/
+[Oo]bj/
+[Ll]ogs/
+logs/
+.vs/
+.idea/
+*.user
+*.suo
+*.db
+TestResults/
+
+## Local secrets (never commit passwords or dev secrets)
+appsettings.Development.json
+.env
