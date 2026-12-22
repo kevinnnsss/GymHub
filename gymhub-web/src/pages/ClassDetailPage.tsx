@@ -1,14 +1,37 @@
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Calendar, Clock, UserCheck, Users } from 'lucide-react'
-import { SAMPLE_CLASS_TYPES } from '@/features/classes/model/class-type.data'
+import { ArrowLeft, Calendar, Clock, MapPin, UserCheck, Users } from 'lucide-react'
+import { useClassTypeBySlug, useSessions } from '@/features/classes/hooks/use-classes'
+import { useAuthStore } from '@/features/auth/store/auth.store'
 import { NotFoundPage } from './NotFoundPage'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { buttonVariants } from '@/shared/ui/button'
 
+function formatTimeRange(startsAt: string, endsAt: string): string {
+  const start = new Date(startsAt)
+  const end = new Date(endsAt)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return `${startsAt} – ${endsAt}`
+  }
+  const dateStr = start.toLocaleDateString('vi-VN', {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+  })
+  const startTime = start.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  const endTime = end.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  return `${dateStr} · ${startTime} – ${endTime}`
+}
+
 export function ClassDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const classType = SAMPLE_CLASS_TYPES.find((item) => item.slug === slug)
+  const user = useAuthStore((s) => s.user)
+  const { data: classType, isLoading } = useClassTypeBySlug(slug)
+  const { data: sessionsData } = useSessions(slug ? { type: slug } : {})
+
+  if (isLoading) {
+    return <Card className="h-64 animate-pulse bg-muted/40" />
+  }
 
   // Quan trọng (IN4529): slug sai hoặc không tồn tại → hiển thị trang 404 thay vì crash/trắng trang
   if (!classType) {
@@ -19,6 +42,8 @@ export function ClassDetailPage() {
       />
     )
   }
+
+  const upcomingSessions = sessionsData?.items ?? []
 
   return (
     <div className="space-y-6">
@@ -60,16 +85,58 @@ export function ClassDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2.5 text-sm">
-              <Calendar className="size-4 text-primary" />
-              <span>
-                Buổi sắp tới: <strong>{classType.nextSchedule}</strong>
-              </span>
-            </div>
-            <Link to="/login" className={buttonVariants({ size: 'sm' })}>
-              Đăng nhập để đặt chỗ
-            </Link>
+          <div className="space-y-3 pt-2">
+            <h2 className="text-base font-semibold">Các buổi tập sắp diễn ra</h2>
+            {upcomingSessions.length === 0 ? (
+              <div className="rounded-xl border p-4 text-sm text-muted-foreground">
+                Chưa có buổi học cụ thể nào được xếp lịch cho lớp này.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {upcomingSessions.map((session) => {
+                  const isFull = session.bookedCount >= session.capacity
+                  return (
+                    <div
+                      key={session.id}
+                      className="flex flex-col items-start justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center"
+                    >
+                      <div className="space-y-1 text-sm">
+                        <div className="flex flex-wrap items-center gap-2 font-medium">
+                          <Calendar className="size-4 text-primary" />
+                          <span>{formatTimeRange(session.startsAt, session.endsAt)}</span>
+                          <Badge variant={isFull ? 'destructive' : 'secondary'}>
+                            {session.bookedCount}/{session.capacity} chỗ{isFull ? ' · Đã đầy' : ''}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1">
+                            <UserCheck className="size-3.5" />
+                            {session.trainerName}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="size-3.5" />
+                            {session.room}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        to={user?.role === 'Member' ? '/member/schedule' : '/login'}
+                        className={buttonVariants({
+                          variant: isFull ? 'outline' : 'default',
+                          size: 'sm',
+                        })}
+                      >
+                        {user?.role === 'Member'
+                          ? isFull
+                            ? 'Xem hàng chờ'
+                            : 'Đến trang đặt chỗ'
+                          : 'Đăng nhập để đặt chỗ'}
+                      </Link>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

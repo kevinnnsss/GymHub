@@ -11,6 +11,8 @@ import { ClassesPage } from '@/pages/ClassesPage'
 import { ClassDetailPage } from '@/pages/ClassDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { TrainerSchedulePage } from '@/pages/TrainerSchedulePage'
 import { RoleSectionPage } from '@/pages/RoleSectionPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -135,21 +137,7 @@ export function App() {
               </ProtectedRoute>
             }
           >
-            <Route
-              path="schedule"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 3 · Trainer"
-                  title="Lịch dạy & Điểm danh học viên"
-                  description="Xem danh sách học viên theo từng buổi dạy và đánh dấu kết thúc buổi để chốt NoShow."
-                  endpoints={['GET /api/sessions?trainer=me']}
-                  checklist={[
-                    'Hiển thị danh sách học viên đã Booked / CheckedIn',
-                    'Chốt buổi chỉ đánh dấu vắng các lượt còn ở trạng thái Booked',
-                  ]}
-                />
-              }
-            />
+            <Route path="schedule" element={<TrainerSchedulePage />} />
           </Route>
 
           {/* Khu vực Admin */}
@@ -191,21 +179,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="sessions"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 2 · Admin"
-                  title="Quản lý lịch buổi lớp"
-                  description="Tạo và cập nhật buổi lớp (loại lớp, HLV, sức chứa, thời gian)."
-                  endpoints={['POST /api/admin/sessions', 'POST /api/admin/sessions/{id}/update']}
-                  checklist={[
-                    'Form dùng React Hook Form + Zod, map lỗi 400 đúng ô',
-                    'Chặn xếp cùng 1 HLV dạy 2 buổi trùng giờ (409)',
-                  ]}
-                />
-              }
-            />
+            <Route path="sessions" element={<AdminSessionsPage />} />
             <Route
               path="reports"
               element={

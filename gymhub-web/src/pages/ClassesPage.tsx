@@ -1,16 +1,18 @@
 import { Link, useSearchParams } from 'react-router'
-import { Clock, Search, Users } from 'lucide-react'
-import { SAMPLE_CLASS_TYPES } from '@/features/classes/model/class-type.data'
+import { AlertCircle, Clock, Search, Users } from 'lucide-react'
+import { useClassTypes } from '@/features/classes/hooks/use-classes'
 import { Input } from '@/shared/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { buttonVariants } from '@/shared/ui/button'
+import { Alert } from '@/shared/ui/alert'
 
 export function ClassesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
+  const { data: classTypes = [], isLoading, error } = useClassTypes()
 
-  const filtered = SAMPLE_CLASS_TYPES.filter(
+  const filtered = classTypes.filter(
     (c) =>
       c.name.toLowerCase().includes(query.toLowerCase()) ||
       c.trainerName.toLowerCase().includes(query.toLowerCase()),
@@ -47,7 +49,20 @@ export function ClassesPage() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <div>Không thể tải danh sách lớp học. Vui lòng thử lại sau.</div>
+        </Alert>
+      )}
+
+      {isLoading ? (
+        <div className="grid gap-5 md:grid-cols-3">
+          {[1, 2, 3].map((item) => (
+            <Card key={item} className="h-56 animate-pulse bg-muted/40" />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted-foreground">
           Không tìm thấy lớp nào khớp với từ khoá &ldquo;{query}&rdquo;.
         </Card>
