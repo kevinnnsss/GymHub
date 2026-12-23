@@ -47,7 +47,7 @@ export const classSessionSchema = z.object({
   capacity: z.number().int().positive(),
   bookedCount: z.number().int().nonnegative(),
   status: z.enum(['Scheduled', 'Completed', 'Cancelled']).default('Scheduled'),
-  roster: z.array(sessionRosterItemSchema).optional(),
+  roster: z.array(sessionRosterItemSchema).nullish(),
 })
 
 export type ClassSession = z.infer<typeof classSessionSchema>

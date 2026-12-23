@@ -8,14 +8,15 @@ namespace GymHub.Infrastructure.Persistence;
 
 public static class GymHubDbContextConfiguration
 {
+    private static readonly NpgsqlNullNameTranslator Labels = new();
+
     public static void ConfigureNpgsql(DbContextOptionsBuilder options, string connectionString)
     {
         options.UseNpgsql(connectionString, pg =>
         {
-            var labels = new NpgsqlNullNameTranslator();
-            pg.MapEnum<UserRole>("user_role", nameTranslator: labels);
-            pg.MapEnum<MembershipStatus>("membership_status", nameTranslator: labels);
-            pg.MapEnum<BookingStatus>("booking_status", nameTranslator: labels);
+            pg.MapEnum<UserRole>("user_role", nameTranslator: Labels);
+            pg.MapEnum<MembershipStatus>("membership_status", nameTranslator: Labels);
+            pg.MapEnum<BookingStatus>("booking_status", nameTranslator: Labels);
         });
     }
 }
