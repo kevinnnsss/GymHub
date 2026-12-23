@@ -12,7 +12,10 @@ import { ClassDetailPage } from '@/pages/ClassDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { AdminPaymentsPage } from '@/pages/AdminPaymentsPage'
 import { TrainerSchedulePage } from '@/pages/TrainerSchedulePage'
+import { MemberOverviewPage } from '@/pages/MemberOverviewPage'
+import { MemberMembershipsPage } from '@/pages/MemberMembershipsPage'
 import { RoleSectionPage } from '@/pages/RoleSectionPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -57,21 +60,7 @@ export function App() {
               </ProtectedRoute>
             }
           >
-            <Route
-              index
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 2–3 · Member"
-                  title="Tổng quan hội viên"
-                  description="Hiển thị trạng thái gói tập hiện tại, buổi sắp tới và cảnh báo khoá đặt lớp (QT5)."
-                  endpoints={['GET /api/me/memberships', 'GET /api/me/bookings']}
-                  checklist={[
-                    'Hiển thị gói đang Active và ngày hết hạn',
-                    'Hiện cảnh báo rõ ràng nếu tài khoản bị khoá 7 ngày do vắng 3 lần/30 ngày',
-                  ]}
-                />
-              }
-            />
+            <Route index element={<MemberOverviewPage />} />
             <Route
               path="schedule"
               element={
@@ -106,26 +95,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="memberships"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 2–3 · Member"
-                  title="Gói tập & Lịch sử đăng ký"
-                  description="Mua gói tập mới (PendingPayment) và huỷ lượt đặt trước giờ học ≥ 2 tiếng (QT4)."
-                  endpoints={[
-                    'POST /api/memberships',
-                    'GET /api/me/memberships',
-                    'GET /api/me/bookings',
-                    'POST /api/bookings/{id}/cancel',
-                  ]}
-                  checklist={[
-                    'Mua gói tạo trạng thái PendingPayment chờ Admin duyệt',
-                    'Huỷ dưới 2 tiếng hiển thị rõ lỗi 400 từ API',
-                  ]}
-                />
-              }
-            />
+            <Route path="memberships" element={<MemberMembershipsPage />} />
           </Route>
 
           {/* Khu vực Trainer */}
@@ -164,21 +134,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="payments"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 2 · Admin"
-                  title="Xác nhận thanh toán gói tập"
-                  description="Duyệt các yêu cầu mua gói PendingPayment sang Active."
-                  endpoints={['POST /api/memberships/{id}/confirm-payment']}
-                  checklist={[
-                    'Bấm xác nhận chuyển trạng thái từ PendingPayment sang Active',
-                    'Không cần F5 để thấy trạng thái cập nhật (invalidateQueries)',
-                  ]}
-                />
-              }
-            />
+            <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="sessions" element={<AdminSessionsPage />} />
             <Route
               path="reports"
