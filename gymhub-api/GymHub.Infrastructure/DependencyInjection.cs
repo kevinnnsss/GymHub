@@ -24,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<GymHubDbContext>());
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
+        services.AddScoped<IMembershipRepository, MembershipRepository>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
@@ -31,6 +33,7 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IMembershipService, MembershipService>();
 
         return services;
     }

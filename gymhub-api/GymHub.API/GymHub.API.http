@@ -1,6 +1,68 @@
-@GymHub.API_HostAddress = http://localhost:5176
+@Host = http://localhost:5176
+@AdminToken = REPLACE_WITH_ADMIN_JWT
+@MemberToken = REPLACE_WITH_AN_MEMBER_JWT
+@PlanId = 00000000-0000-0000-0000-000000000201
+@MembershipId = 00000000-0000-0000-0000-000000000303
 
-GET {{GymHub.API_HostAddress}}/weatherforecast/
+### 0. Kiểm tra sức khoẻ API
+GET {{Host}}/api/health
 Accept: application/json
 
-###
+### 1. Mốc 1 - Đăng nhập tài khoản Hội viên An
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "an.nguyen@gymhub.vn",
+  "password": "GymHub@123"
+}
+
+### 2. Mốc 1 - Đăng nhập tài khoản Admin
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymhub.vn",
+  "password": "GymHub@123"
+}
+
+### 3. Mốc 2 - Xem danh sách loại gói tập đang bán (Công khai)
+GET {{Host}}/api/membership-plans
+Accept: application/json
+
+### 4. Mốc 2 (Bước 1) - Admin tạo loại gói tập mới
+POST {{Host}}/api/admin/membership-plans
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "name": "Gói 6 Tháng Nâng Cao",
+  "durationDays": 180,
+  "price": 2500000,
+  "description": "Tập không giới hạn phòng máy và mọi lớp nhóm"
+}
+
+### 5. Mốc 2 (Bước 2) - Hội viên An mua gói (tạo PendingPayment, áp dụng mã SINHVIEN -20%)
+POST {{Host}}/api/memberships
+Authorization: Bearer {{MemberToken}}
+Content-Type: application/json
+
+{
+  "planId": "{{PlanId}}",
+  "promoCode": "SINHVIEN"
+}
+
+### 6. Mốc 2 - Hội viên An xem danh sách gói tập của chính mình
+GET {{Host}}/api/me/memberships
+Authorization: Bearer {{MemberToken}}
+Accept: application/json
+
+### 7. Mốc 2 - Admin xem danh sách hợp đồng chờ thu tiền
+GET {{Host}}/api/admin/memberships?status=PendingPayment
+Authorization: Bearer {{AdminToken}}
+Accept: application/json
+
+### 8. Mốc 2 (Bước 3) - Admin xác nhận đã thu tiền -> chuyển gói sang Active
+POST {{Host}}/api/memberships/{{MembershipId}}/confirm-payment
+Authorization: Bearer {{AdminToken}}
+Accept: application/json

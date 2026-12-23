@@ -70,6 +70,11 @@ public sealed class Membership
 
     public bool IsValidOn(DateOnly sessionDate) =>
         Status == MembershipStatus.Active && sessionDate >= StartDate && sessionDate <= EndDate;
+
+    public MembershipStatus GetEffectiveStatus(DateOnly onDate) =>
+        Status == MembershipStatus.Active && onDate > EndDate
+            ? MembershipStatus.Expired
+            : Status;
 }
 
 [Table("trainers")]
