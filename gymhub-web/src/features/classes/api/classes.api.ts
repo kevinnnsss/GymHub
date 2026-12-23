@@ -6,11 +6,13 @@ import {
   classSessionSchema,
   classTypeSchema,
   sessionListResponseSchema,
+  trainerSchema,
   type ClassSession,
   type ClassType,
   type SessionFilterParams,
   type SessionFormValues,
   type SessionListResponse,
+  type Trainer,
 } from '../model/class-type.schema'
 import {
   DEMO_CLASS_TYPES,
@@ -66,6 +68,18 @@ export const classesApi = {
     }
   },
 
+  async getTrainers(): Promise<Trainer[]> {
+    try {
+      const res = await httpClient.get('/api/trainers')
+      return parseResponse(z.array(trainerSchema), res.data)
+    } catch (error) {
+      if (isOfflineNetworkError(error)) {
+        return DEMO_TRAINERS
+      }
+      throw error
+    }
+  },
+
   async getClassTypeBySlug(slug: string): Promise<ClassType | null> {
     try {
       const res = await httpClient.get(`/api/class-types/${encodeURIComponent(slug)}`)
@@ -95,7 +109,11 @@ export const classesApi = {
 
   async createAdminSession(payload: SessionFormValues): Promise<ClassSession> {
     try {
-      const res = await httpClient.post('/api/admin/sessions', payload)
+      const res = await httpClient.post('/api/admin/sessions', {
+        ...payload,
+        startsAt: new Date(payload.startsAt).toISOString(),
+        endsAt: new Date(payload.endsAt).toISOString(),
+      })
       return parseResponse(classSessionSchema, res.data)
     } catch (error) {
       if (!isOfflineNetworkError(error)) {
@@ -134,7 +152,11 @@ export const classesApi = {
 
   async updateAdminSession(id: string, payload: SessionFormValues): Promise<ClassSession> {
     try {
-      const res = await httpClient.post(`/api/admin/sessions/${encodeURIComponent(id)}/update`, payload)
+      const res = await httpClient.post(`/api/admin/sessions/${encodeURIComponent(id)}/update`, {
+        ...payload,
+        startsAt: new Date(payload.startsAt).toISOString(),
+        endsAt: new Date(payload.endsAt).toISOString(),
+      })
       return parseResponse(classSessionSchema, res.data)
     } catch (error) {
       if (!isOfflineNetworkError(error)) {

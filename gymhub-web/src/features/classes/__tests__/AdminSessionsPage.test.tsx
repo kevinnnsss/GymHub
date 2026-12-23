@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
 import { classesApi, resetDemoSessionsStore } from '../api/classes.api'
 import { ApiError } from '@/shared/api/api-error'
-import { DEMO_CLASS_TYPES, INITIAL_DEMO_SESSIONS } from '../model/demo-schedule.data'
+import { DEMO_CLASS_TYPES, DEMO_TRAINERS, INITIAL_DEMO_SESSIONS } from '../model/demo-schedule.data'
 
 function renderAdminSessions() {
   const queryClient = new QueryClient({
@@ -23,6 +23,7 @@ describe('AdminSessionsPage (Mốc 2 · Quản lý buổi lớp & QT3)', () => {
     resetDemoSessionsStore()
     vi.restoreAllMocks()
     vi.spyOn(classesApi, 'getClassTypes').mockResolvedValue(DEMO_CLASS_TYPES)
+    vi.spyOn(classesApi, 'getTrainers').mockResolvedValue(DEMO_TRAINERS)
     vi.spyOn(classesApi, 'getSessions').mockResolvedValue({
       items: INITIAL_DEMO_SESSIONS,
       totalCount: INITIAL_DEMO_SESSIONS.length,

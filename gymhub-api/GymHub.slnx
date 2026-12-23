@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="GymHub.API/GymHub.API.csproj" />
+  <Project Path="GymHub.Application/GymHub.Application.csproj" />
+  <Project Path="GymHub.Domain/GymHub.Domain.csproj" />
+  <Project Path="GymHub.Infrastructure/GymHub.Infrastructure.csproj" />
+  <Project Path="GymHub.Tests/GymHub.Tests.csproj" />
+</Solution>
