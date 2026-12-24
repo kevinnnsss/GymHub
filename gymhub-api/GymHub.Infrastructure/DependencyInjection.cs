@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<IClassSessionRepository, ClassSessionRepository>();
         services.AddScoped<IWaitlistRepository, WaitlistRepository>();
         services.AddScoped<IAdminReportRepository, AdminReportRepository>();
+        services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
+        services.AddScoped<IMembershipRepository, MembershipRepository>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<KafkaOptions>(configuration.GetSection(KafkaOptions.SectionName));
@@ -51,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IWaitlistService, WaitlistService>();
         services.AddScoped<IAdminReportService, AdminReportService>();
+        services.AddScoped<IMembershipService, MembershipService>();
 
         return services;
     }
