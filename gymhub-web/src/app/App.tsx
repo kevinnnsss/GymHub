@@ -14,6 +14,7 @@ import { RegisterPage } from '@/pages/RegisterPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
 import { AdminPaymentsPage } from '@/pages/AdminPaymentsPage'
 import { TrainerSchedulePage } from '@/pages/TrainerSchedulePage'
+import { MemberSchedulePage } from '@/pages/MemberSchedulePage'
 import { MemberOverviewPage } from '@/pages/MemberOverviewPage'
 import { MemberMembershipsPage } from '@/pages/MemberMembershipsPage'
 import { RoleSectionPage } from '@/pages/RoleSectionPage'
@@ -61,25 +62,7 @@ export function App() {
             }
           >
             <Route index element={<MemberOverviewPage />} />
-            <Route
-              path="schedule"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 2–3 · Member"
-                  title="Lịch lớp & Đặt chỗ"
-                  description="Đặt buổi tập cụ thể, xử lý lớp đầy (409 → chọn vào hàng chờ), chặn trùng giờ và hết gói."
-                  endpoints={[
-                    'GET /api/sessions?from=&to=&type=&trainer=&page=',
-                    'POST /api/sessions/{id}/bookings',
-                  ]}
-                  checklist={[
-                    'Lọc buổi tập đồng bộ lên URL searchParams',
-                    'Lớp đầy (409) hiển thị lựa chọn Vào hàng chờ',
-                    'Hiển thị rõ lỗi 403 (hết gói / bị khoá) và 409 (trùng giờ)',
-                  ]}
-                />
-              }
-            />
+            <Route path="schedule" element={<MemberSchedulePage />} />
             <Route
               path="qr"
               element={

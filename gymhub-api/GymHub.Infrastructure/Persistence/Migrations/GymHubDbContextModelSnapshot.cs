@@ -65,7 +65,8 @@ namespace GymHub.Infrastructure.Persistence.Migrations
                     b.HasIndex("MemberId");
 
                     b.HasIndex("SessionId", "MemberId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("status <> 'Cancelled'");
 
                     b.HasIndex("SessionId", "Status")
                         .HasDatabaseName("idx_bookings_session_status");
@@ -128,6 +129,10 @@ namespace GymHub.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ClassTypeId")
                         .HasColumnType("uuid")
                         .HasColumnName("class_type_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
 
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")

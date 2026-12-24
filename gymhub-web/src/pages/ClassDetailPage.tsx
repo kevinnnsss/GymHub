@@ -120,7 +120,7 @@ export function ClassDetailPage() {
                         </div>
                       </div>
                       <Link
-                        to={user?.role === 'Member' ? '/member/schedule' : '/login'}
+                        to={user?.role === 'Member' ? `/member/schedule?session=${session.id}` : `/login?redirect=${encodeURIComponent('/member/schedule?session=' + session.id)}`}
                         className={buttonVariants({
                           variant: isFull ? 'outline' : 'default',
                           size: 'sm',

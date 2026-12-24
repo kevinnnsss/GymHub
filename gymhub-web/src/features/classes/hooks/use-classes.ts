@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { classesApi } from '../api/classes.api'
+import { useAuthStore } from '@/features/auth/store/auth.store'
 import type { SessionFilterParams, SessionFormValues } from '../model/class-type.schema'
 
 export const classKeys = {
@@ -25,8 +26,9 @@ export function useClassTypeBySlug(slug: string | undefined) {
 }
 
 export function useSessions(filters: SessionFilterParams = {}) {
+  const userId = useAuthStore(s => s.user?.id)
   return useQuery({
-    queryKey: classKeys.sessions(filters),
+    queryKey: filters.trainer === 'me' ? [...classKeys.sessions(filters), userId] : classKeys.sessions(filters),
     queryFn: () => classesApi.getSessions(filters),
   })
 }

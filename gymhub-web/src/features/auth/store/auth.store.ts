@@ -41,9 +41,15 @@ const DEMO_USERS: Record<UserRole, User> = {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   accessToken: null,
-  setSession: (user, accessToken) => set({ user, accessToken }),
+  setSession: (user, accessToken) => {
+    sessionStorage.setItem('gymhub-restore-session', '1')
+    set({ user, accessToken })
+  },
   setAccessToken: (accessToken) => set({ accessToken }),
-  logout: () => set({ user: null, accessToken: null }),
+  logout: () => {
+    sessionStorage.removeItem('gymhub-restore-session')
+    set({ user: null, accessToken: null })
+  },
   loginAsDemoRole: (role) =>
     set({
       user: DEMO_USERS[role],

@@ -42,6 +42,8 @@ public sealed class DomainExceptionHandler(ILogger<DomainExceptionHandler> logge
         };
 
         httpContext.Response.StatusCode = statusCode;
+        if (exception is SessionFullException)
+            problem.Extensions["code"] = "SESSION_FULL";
         await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
         return true;
     }

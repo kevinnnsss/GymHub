@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<BookingService>();
+        services.AddScoped<SessionQueries>();
         services.AddScoped<IMembershipService, MembershipService>();
 
         return services;
