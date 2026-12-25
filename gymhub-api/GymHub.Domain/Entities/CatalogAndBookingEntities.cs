@@ -136,6 +136,9 @@ public sealed class ClassSession
     [Column("ends_at")]
     public DateTimeOffset EndsAt { get; set; }
 
+    [Column("completed_at")]
+    public DateTimeOffset? CompletedAt { get; set; }
+
     [Column("capacity")]
     public int Capacity { get; set; }
 }

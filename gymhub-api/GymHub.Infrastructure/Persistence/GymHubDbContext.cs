@@ -9,7 +9,6 @@ namespace GymHub.Infrastructure.Persistence;
 public static class GymHubDbContextConfiguration
 {
     private static readonly NpgsqlNullNameTranslator Labels = new();
-
     public static void ConfigureNpgsql(DbContextOptionsBuilder options, string connectionString)
     {
         options.UseNpgsql(connectionString, pg =>
@@ -116,7 +115,8 @@ public sealed class GymHubDbContext(DbContextOptions<GymHubDbContext> options)
             b.Property(x => x.Status).HasDefaultValue(BookingStatus.Booked);
             b.Property(x => x.BookedAt).HasDefaultValueSql("now()");
             b.Property(x => x.UpdatedAt).HasDefaultValueSql("now()");
-            b.HasIndex(x => new { x.SessionId, x.MemberId }).IsUnique();
+            b.HasIndex(x => new { x.SessionId, x.MemberId }).IsUnique()
+                .HasFilter("status <> 'Cancelled'");
             b.HasIndex(x => new { x.SessionId, x.Status })
                 .HasDatabaseName("idx_bookings_session_status");
             b.HasAlternateKey(x => new { x.Id, x.MemberId });

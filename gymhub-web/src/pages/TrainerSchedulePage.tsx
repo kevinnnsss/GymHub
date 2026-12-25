@@ -34,7 +34,12 @@ export function TrainerSchedulePage() {
 
   const handleComplete = async (sessionId: string, className: string) => {
     setNotice(null)
-    await completeMutation.mutateAsync(sessionId)
+    try {
+      await completeMutation.mutateAsync(sessionId)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Không thể chốt buổi.")
+      return
+    }
     setNotice(
       `Đã chốt buổi "${className}". Các học viên còn ở trạng thái Booked đã được ghi nhận NoShow.`,
     )

@@ -48,6 +48,17 @@ Nền tảng Backend cho đồ án 3 môn (**IN4211 · IN4533 · IN4529**) — x
    dotnet test
    ```
 
+5. Kiểm thử Mốc 3 với PostgreSQL thật, chạy từ thư mục `GymHub/gymhub-api`. Dùng tài khoản PostgreSQL có quyền tạo database. Mỗi ca tự tạo database riêng, chạy migration và dọn database đó khi kết thúc.
+
+   ```powershell
+   $env:GYMHUB_TEST_POSTGRES = $env:GYMHUB_DB  # Chuỗi kết nối đã thiết lập ở bước 2
+   dotnet test GymHub.slnx
+   ```
+
+   Các ca đặt lớp nằm trong `GymHub.Tests/Bookings/BookingWorkflowTests.cs`. Khi thiếu `GYMHUB_TEST_POSTGRES`, xUnit ghi các ca PostgreSQL là skipped. Để chạy riêng nhóm này, thêm `--filter FullyQualifiedName~BookingWorkflowTests`.
+
+   Giao diện hội viên nằm ở `/member/schedule`. Từ thư mục `GymHub/gymhub-web`, chạy `npm test -- --maxWorkers=2` để kiểm thử, hoặc `npm run dev` để mở ứng dụng.
+
 ## 3. Tài khoản mẫu 3 vai trò (Seed tự động bằng Argon2id)
 
 | Vai trò | Email | Mật khẩu | Màn hình đích trên `gymhub-web` |

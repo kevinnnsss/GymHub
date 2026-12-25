@@ -6,6 +6,7 @@ export type ApiErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'SESSION_FULL'
   | 'GONE'
   | 'RATE_LIMITED'
   | 'INVALID_RESPONSE'
@@ -16,6 +17,7 @@ export type ApiErrorCode =
 export type FieldErrors = Record<string, string>
 
 interface ProblemDetails {
+  code?: string
   title?: string
   detail?: string
   message?: string
@@ -85,8 +87,8 @@ function defaultMessageForStatus(status: number): string {
 }
 
 export function toApiError(status: number, body?: unknown): ApiError {
-  const code = statusToCode(status)
   const problem = (body && typeof body === 'object' ? body : {}) as ProblemDetails
+  const code = status === 409 && problem.code === 'SESSION_FULL' ? 'SESSION_FULL' : statusToCode(status)
   const fieldErrors: FieldErrors = {}
 
   if (problem.errors && typeof problem.errors === 'object') {
