@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle, CalendarPlus, CheckCircle2, Edit3, MapPin, Users, X } from 'lucide-react'
@@ -12,6 +12,7 @@ import {
   useClassTypes,
   useCreateSession,
   useSessions,
+  useTrainers,
   useUpdateSession,
 } from '@/features/classes/hooks/use-classes'
 import { ApiError } from '@/shared/api/api-error'
@@ -23,7 +24,12 @@ import { Badge } from '@/shared/ui/badge'
 import { Alert } from '@/shared/ui/alert'
 
 function toDateTimeLocal(iso: string): string {
-  return iso.length >= 16 ? iso.slice(0, 16) : iso
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) {
+    return iso.length >= 16 ? iso.slice(0, 16) : iso
+  }
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 function formatSessionWindow(startsAt: string, endsAt: string): string {
@@ -54,6 +60,7 @@ export function AdminSessionsPage() {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const { data: classTypes = DEMO_CLASS_TYPES } = useClassTypes()
+  const { data: trainers = DEMO_TRAINERS } = useTrainers()
   const { data: sessionsData, isLoading } = useSessions({
     type: filterType || undefined,
     trainer: filterTrainer || undefined,
@@ -66,11 +73,31 @@ export function AdminSessionsPage() {
     handleSubmit,
     reset,
     setError,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<SessionFormValues>({
     resolver: zodResolver(sessionFormSchema) as Resolver<SessionFormValues>,
     defaultValues: DEFAULT_FORM_VALUES,
   })
+
+  useEffect(() => {
+    if (!editingSession && classTypes.length > 0) {
+      const current = getValues('classTypeId')
+      if (!classTypes.some((c) => c.id === current)) {
+        setValue('classTypeId', classTypes[0].id)
+      }
+    }
+  }, [classTypes, editingSession, getValues, setValue])
+
+  useEffect(() => {
+    if (!editingSession && trainers.length > 0) {
+      const current = getValues('trainerId')
+      if (!trainers.some((t) => t.id === current)) {
+        setValue('trainerId', trainers[0].id)
+      }
+    }
+  }, [trainers, editingSession, getValues, setValue])
 
   const startEdit = (session: ClassSession) => {
     setEditingSession(session)
@@ -191,7 +218,7 @@ export function AdminSessionsPage() {
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs"
                   {...register('trainerId')}
                 >
-                  {DEMO_TRAINERS.map((t) => (
+                  {trainers.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.fullName} — {t.specialty}
                     </option>
@@ -276,7 +303,7 @@ export function AdminSessionsPage() {
                   className="h-8 rounded-md border border-input bg-background px-2.5 text-xs"
                 >
                   <option value="">Tất cả HLV</option>
-                  {DEMO_TRAINERS.map((t) => (
+                  {trainers.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.fullName}
                     </option>

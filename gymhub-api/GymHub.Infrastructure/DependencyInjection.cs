@@ -26,6 +26,9 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
         services.AddScoped<IMembershipRepository, MembershipRepository>();
+        services.AddScoped<IClassTypeRepository, ClassTypeRepository>();
+        services.AddScoped<ITrainerRepository, TrainerRepository>();
+        services.AddScoped<IClassSessionRepository, ClassSessionRepository>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
@@ -36,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<BookingService>();
         services.AddScoped<SessionQueries>();
         services.AddScoped<IMembershipService, MembershipService>();
+        services.AddScoped<ICatalogService, CatalogService>();
 
         return services;
     }

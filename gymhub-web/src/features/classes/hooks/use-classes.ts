@@ -6,6 +6,7 @@ import type { SessionFilterParams, SessionFormValues } from '../model/class-type
 export const classKeys = {
   allTypes: ['class-types'] as const,
   typeBySlug: (slug: string) => ['class-types', slug] as const,
+  trainers: ['trainers'] as const,
   sessions: (filters: SessionFilterParams) => ['sessions', filters] as const,
   allSessions: ['sessions'] as const,
 }
@@ -14,6 +15,13 @@ export function useClassTypes() {
   return useQuery({
     queryKey: classKeys.allTypes,
     queryFn: () => classesApi.getClassTypes(),
+  })
+}
+
+export function useTrainers() {
+  return useQuery({
+    queryKey: classKeys.trainers,
+    queryFn: () => classesApi.getTrainers(),
   })
 }
 
