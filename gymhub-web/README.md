@@ -21,3 +21,9 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+## Mốc 4 · QR và điểm danh
+
+Chạy `npm ci`, sau đó `npm run dev`. Mở hai phiên đăng nhập riêng, hội viên tại `/member/qr` và Admin tại `/admin/checkin`. Hai trang yêu cầu API và Redis. Camera cần HTTPS hoặc localhost và quyền truy cập của trình duyệt. Nếu không có camera, chọn Sao chép trên trang hội viên rồi dán vào ô nhập mã của Admin. Mã chỉ dùng một lần, tránh lưu hoặc chia sẻ mã.
+
+Chạy `npm test` và `npm run build` để kiểm tra. Xem thêm [luồng và ảnh demo](../gymhub-docs/moc4-qr-checkin.html).

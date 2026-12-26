@@ -66,3 +66,11 @@ Nền tảng Backend cho đồ án 3 môn (**IN4211 · IN4533 · IN4529**) — x
 | **Member** | `an.nguyen@gymhub.vn` | `GymHub@123` | `/member` |
 | **Trainer** | `huong@gymhub.vn` | `GymHub@123` | `/trainer/schedule` |
 | **Admin** | `admin@gymhub.vn` | `GymHub@123` | `/admin/checkin` |
+
+## Mốc 4 · QR vào cổng
+
+Từ thư mục GymHub, chạy `docker compose up -d redis` hoặc dùng Redis 7 trở lên tại localhost:6379. Nếu chạy khác cổng, đặt `ConnectionStrings__Redis` cho API. PostgreSQL vẫn được cấu hình riêng. Không cần tạo thêm bảng khi đã áp dụng đầy đủ migrations mốc 3.
+
+Member gọi `GET /api/me/entry-qr`. Admin gửi `POST /api/check-ins` với JSON `{"token":"…"}`. Mỗi mã dùng một lần trong 60 giây. Khi Redis gián đoạn, tạo lại mã sau khi kết nối phục hồi. Mã mới không thu hồi các mã khác chưa hết hạn.
+
+Chạy `dotnet test GymHub.slnx` trong gymhub-api. Đặt `GYMHUB_TEST_REDIS` đến Redis thử nghiệm và `GYMHUB_TEST_POSTGRES` đến máy chủ PostgreSQL thử nghiệm có quyền CREATEDB để bật test tích hợp. Mỗi ca PostgreSQL dùng một database tạm riêng.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GymHub · Mốc 4 · QR vào cổng</title>
+<style>
+body{max-width:1100px;margin:auto;padding:4vw;background:#f4f9f8;color:#133634;font:16px/1.65 system-ui}h1{font-size:clamp(28px,4vw,50px);letter-spacing:-.04em;margin:10px 0}b,small,a{color:#007e70}small{font-weight:700;letter-spacing:.14em}section,figure{background:white;border:1px solid #dae7e5;border-radius:18px;padding:22px;margin:15px 0}main{display:grid;grid-template-columns:1fr 3fr;gap:16px}img{width:100%;border-radius:12px}figcaption{font-weight:700;margin-bottom:12px}code,pre{background:#e0f4ee;padding:4px;border-radius:6px}pre{overflow:auto;padding:18px;line-height:1.9}td,th{border-bottom:1px solid #deeae9;text-align:left;padding:10px}table{border-collapse:collapse;width:100%}h2{margin-top:0}@media(max-width:740px){main{display:block}figure:first-child{max-width:330px;margin:auto}}
+</style>
+<small>GYMHUB / MỐC 04</small><h1>QR vào cổng và điểm danh lớp</h1>
+<p>Hội viên dùng mã một lần tại quầy. Admin kiêm lễ tân kiểm tra gói tập và xác nhận lớp. Trainer vẫn chốt buổi theo quy trình mốc 3.</p>
+<main><figure><figcaption>UC-06 · Hội viên</figcaption><a href="moc4-Member.png"><img src="moc4-Member.png" alt="Mã QR trên điện thoại"></a></figure>
+<figure><figcaption>UC-10 · Lễ tân</figcaption><a href="moc4-Admin.png"><img src="moc4-Admin.png" alt="Kết quả điểm danh tại quầy"></a>
+<p>Ảnh sử dụng dữ liệu mẫu. Chọn ảnh để xem ở kích thước đầy đủ.</p></figure></main>
+<section><h2>Trình tự xử lý</h2>
+<pre>Member  → API          GET /api/me/entry-qr
+API     → Redis        SET qr:{token} memberId EX 60
+API     → Member       200 {token, expiresAt}
+Admin   → API          POST /api/check-ins {token}
+API     → Redis        GETDEL qr:{token} → memberId hoặc 410
+API     → PostgreSQL   Kiểm tra gói và booking, ghi trong một giao dịch
+API     → Admin        {memberName, bookingUpdated, className, checkedInAt, message, alreadyCheckedIn}</pre>
+<p><b>CheckInService</b> sinh 32 byte ngẫu nhiên. <b>RedisQrTokenStore</b> đọc và xoá mã trong một lệnh. <b>CheckInRepository</b> khoá buổi trước hội viên, kiểm tra lại trạng thái rồi ghi dấu băm token. Nếu DB lỗi sau GETDEL, cần cấp QR mới.</p>
+<pre>Waitlisted → Booked → CheckedIn
+                  ↘ Cancelled
+                  ↘ NoShow khi chốt buổi</pre>
+<p>CheckedIn vẫn chiếm chỗ. Quét QR không đôn hàng chờ hoặc gửi thư. Khi nhiều buổi cùng trong cửa sổ, ưu tiên giờ bắt đầu sớm nhất, sau đó ID buổi.</p></section>
+<section><h2>Kịch bản kiểm tra cho lớp 18 giờ</h2><p>Dùng dữ liệu độc lập và mã mới cho mỗi ca, trừ khi kiểm tra quét lại.</p>
+<table><tr><th>Tình huống</th><th>Kết quả mong đợi</th></tr>
+<tr><td>17:45, 18:00 hoặc 18:15</td><td>201 · Booked chuyển sang CheckedIn</td></tr>
+<tr><td>17:44, 18:16, đang chờ, đã huỷ hoặc tập tự do</td><td>201 · Chỉ vào cổng, booking_id để trống</td></tr>
+<tr><td>Khoá đặt lớp, gói còn hạn</td><td>Được vào cổng</td></tr>
+<tr><td>Mã mới, lớp đã điểm danh</td><td>200 · Không ghi thêm dòng</td></tr>
+<tr><td>Hai quầy quét cùng mã</td><td>Chỉ một quầy dùng được mã, quầy kia nhận 410</td></tr>
+<tr><td>Mã hết 60 giây hoặc đã dùng</td><td>410 · Yêu cầu mã mới</td></tr>
+<tr><td>Thiếu gói, gói hết hạn hoặc sai quyền</td><td>403 · Từ chối</td></tr>
+<tr><td>Sai định dạng, chưa đăng nhập, Redis gián đoạn</td><td>Lần lượt 400, 401, 503</td></tr></table></section>
+<section><h2>Kết quả kiểm thử</h2>
+<p><b>Backend 53/53</b> · xUnit, PostgreSQL 18 và Redis 8.12.2 chạy cục bộ, không có test bị bỏ qua. Bao gồm kiểm tra hai biên thời gian, huỷ chỗ, khoá đặt lớp, TTL và quét đồng thời.</p>
+<p><b>Frontend 24/24</b> · Vitest với một worker, <code>npm test -- --pool=vmThreads --maxWorkers=1</code>. Build thành công. Trình duyệt Edge đã đọc QR bằng camera mô phỏng và gửi đúng token với dữ liệu API mẫu.</p>
+<p>Cần kiểm tra riêng camera vật lý và luồng liên thông từ hàng chờ qua email đến báo cáo khi demo với cả nhóm.</p></section>
+<section><h2>Demo</h2><ol><li>Khởi động Redis, API và web theo README. Mở hai phiên đăng nhập riêng.</li><li>Cho An huỷ chỗ đúng hạn để Bình từ hàng chờ được nhận chỗ. Đối chiếu lịch và thư báo.</li><li>Trong khung điểm danh, mở /member/qr của Bình, dùng /admin/checkin quét hoặc dán mã. Thử lại cùng mã.</li><li>Tải lại lịch, kiểm tra số chỗ, hàng chờ, email và báo cáo. Chốt buổi và xác minh Bình không bị tính vắng.</li></ol></section></html>
