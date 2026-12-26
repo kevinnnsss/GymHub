@@ -7,6 +7,8 @@ echo   Dang khoi dong du an GymHub...
 echo ==========================================
 echo.
 
+where docker >nul 2>&1
+if not errorlevel 1 docker compose -f "%~dp0docker-compose.yml" up -d redis
 echo [1/2] Khoi dong Backend API (http://localhost:8080)...
 start "GymHub Backend (API :8080)" /D "%~dp0gymhub-api" cmd /k "dotnet run --project GymHub.API"
 
