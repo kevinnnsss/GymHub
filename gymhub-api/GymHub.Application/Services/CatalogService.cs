@@ -378,7 +378,7 @@ public sealed class CatalogService(
         IReadOnlyList<SessionRosterItemDto>? roster,
         string? forceStatus = null)
     {
-        var status = forceStatus ?? (session.EndsAt <= clock.GetUtcNow() ? "Completed" : "Scheduled");
+        var status = forceStatus ?? (session.CompletedAt is not null ? "Completed" : "Scheduled");
         return new ClassSessionDto(
             session.Id,
             session.ClassTypeId,

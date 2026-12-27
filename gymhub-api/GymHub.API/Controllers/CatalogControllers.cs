@@ -45,19 +45,22 @@ public sealed class SessionsController(ICatalogService catalogService) : Control
         [FromQuery] int pageSize = 50,
         CancellationToken ct = default)
     {
+        if (string.Equals(trainer?.Trim(), "me", StringComparison.OrdinalIgnoreCase))
+        {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return Unauthorized();
+            }
+
+            if (!User.IsInRole(nameof(UserRole.Trainer)))
+            {
+                return Forbid();
+            }
+        }
+
         var currentMemberId = TryGetCurrentMemberId();
         var filter = new SessionFilterQuery(from, to, type, trainer, page, pageSize);
         return Ok(await catalogService.GetSessionsAsync(filter, currentMemberId, ct));
-    }
-
-    [Authorize(Roles = $"{nameof(UserRole.Trainer)},{nameof(UserRole.Admin)}")]
-    [HttpPost("{id:guid}/complete")]
-    public async Task<ActionResult<ClassSessionDto>> CompleteSession(Guid id, CancellationToken ct)
-    {
-        var memberId = TryGetCurrentMemberId()
-            ?? throw new UnauthorizedDomainException("Token không hợp lệ.");
-        var isAdmin = User.IsInRole(nameof(UserRole.Admin));
-        return Ok(await catalogService.CompleteSessionAsync(id, memberId, isAdmin, ct));
     }
 
     private Guid? TryGetCurrentMemberId()

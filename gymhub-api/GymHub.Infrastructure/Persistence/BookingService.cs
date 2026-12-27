@@ -1,3 +1,4 @@
+using GymHub.Application.Services;
 using GymHub.Domain.Entities;
 using GymHub.Domain.Enums;
 using GymHub.Domain.Exceptions;
@@ -11,7 +12,7 @@ public sealed record BookingResult(Guid BookingId, Guid SessionId, string Status
         new(booking.Id, booking.SessionId, booking.Status.ToString());
 }
 
-public sealed class BookingService(GymHubDbContext db, TimeProvider clock)
+public sealed class BookingService(GymHubDbContext db, TimeProvider clock, IWaitlistService? waitlistService = null)
 {
     // Every writer locks the session before locking any member. Concurrent bookings
     // for different sessions also serialize on the member for the overlap check.
@@ -69,6 +70,7 @@ public sealed class BookingService(GymHubDbContext db, TimeProvider clock)
             ?? throw new NotFoundDomainException("Không tìm thấy lượt đặt của bạn.");
         var session = await LockSession(sessionId, ct);
         var booking = await db.Bookings.SingleAsync(b => b.Id == id, ct);
+        var wasBooked = false;
         if (booking.Status != BookingStatus.Cancelled)
         {
             var now = clock.GetUtcNow();
@@ -76,11 +78,19 @@ public sealed class BookingService(GymHubDbContext db, TimeProvider clock)
                 throw new DomainException("Trạng thái hiện tại không cho phép huỷ.");
             if (session.StartsAt - now < TimeSpan.FromHours(2))
                 throw new DomainException("Cần huỷ trước giờ tập ít nhất hai giờ.");
+            wasBooked = booking.Status == BookingStatus.Booked;
             booking.Status = BookingStatus.Cancelled;
             booking.UpdatedAt = now;
             await db.SaveChangesAsync(ct);
         }
         await transaction.CommitAsync(ct);
+
+        // Chỉ đôn hàng chờ & đẩy sự kiện Kafka/Email khi 1 chỗ Booked thực sự vừa được giải phóng (QT4)
+        if (wasBooked && waitlistService is not null)
+        {
+            await waitlistService.PromoteNextFromWaitlistAsync(sessionId, ct);
+        }
+
         return BookingResult.From(booking);
     }
 

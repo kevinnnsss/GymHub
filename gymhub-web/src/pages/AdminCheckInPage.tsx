@@ -1,17 +1,33 @@
 import { useCallback, useState } from 'react'
 import { Camera, Keyboard, ScanLine } from 'lucide-react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { scan } from '@/features/check-ins/api'
 import { QrScanner } from '@/features/check-ins/QrScanner'
 import { CheckInResult } from '@/features/check-ins/CheckInResult'
+import { classKeys } from '@/features/classes/hooks/use-classes'
+import { reportsKeys } from '@/features/reports/hooks/use-reports'
+import { waitlistKeys } from '@/features/waitlist/hooks/use-waitlist'
 import { Button } from '@/shared/ui/button'
 import { ApiError } from '@/shared/api/api-error'
 
 export function AdminCheckInPage() {
+  const queryClient = useQueryClient()
   const [camera, setCamera] = useState(false)
   const [manual, setManual] = useState('')
   const [notice, setNotice] = useState('')
-  const { mutate, reset, data, error, isPending } = useMutation({ mutationFn: scan, retry: false })
+  const { mutate, reset, data, error, isPending } = useMutation({
+    mutationFn: scan,
+    retry: false,
+    onSuccess: () => {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: classKeys.allSessions }),
+        queryClient.invalidateQueries({ queryKey: waitlistKeys.mine }),
+        queryClient.invalidateQueries({ queryKey: reportsKeys.attendance }),
+        queryClient.invalidateQueries({ queryKey: reportsKeys.notifications }),
+        queryClient.invalidateQueries({ queryKey: ['my-bookings'] }),
+      ])
+    },
+  })
   const submit = useCallback((raw: string) => {
     setCamera(false)
     setManual('')

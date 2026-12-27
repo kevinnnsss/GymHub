@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GymHub · Mốc 4 (Người B) · Kiểm thử tích hợp Lịch, Hàng chờ, Email và QR</title>
+<style>
+body{max-width:1100px;margin:auto;padding:4vw;background:#f4f9f8;color:#133634;font:16px/1.65 system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;margin:10px 0}
+h2{margin-top:0;color:#104741}
+b,small,a{color:#007e70}
+small{font-weight:700;letter-spacing:.14em}
+section{background:#fff;border:1px solid #dae7e5;border-radius:18px;padding:24px;margin:16px 0}
+code,pre{background:#e0f4ee;padding:3px 6px;border-radius:6px;font-size:.92em}
+pre{overflow:auto;padding:18px;line-height:1.85}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #deeae9;text-align:left;vertical-align:top;padding:11px 10px}
+th{background:#edf7f5}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82em;font-weight:700;background:#dcfce7;color:#166534}
+.warn{background:#fef3c7;color:#92400e}
+aside{background:#edf5e9;border-left:4px solid #007e70;padding:12px 16px;margin-top:14px;border-radius:0 10px 10px 0}
+</style>
+
+<small>GYMHUB / MỐC 04 · NGƯỜI B (TÍCH HỢP &amp; NGHIỆM THU)</small>
+<h1>Kiểm tra Lịch, Hàng chờ và Email khi ghép QR Check-in</h1>
+<p>Tài liệu nghiệm thu và bàn giao <b>Mốc 4 — Người B</b>: đối chiếu tính nhất quán giữa lịch buổi tập, hàng chờ FIFO (<code>Waitlist</code>), sự kiện Kafka / Email Worker và báo cáo chuyên cần Admin khi tích hợp cùng luồng đặt/huỷ chỗ và quét QR của <b>Người A</b> (<a href="moc4-qr-checkin.html">xem tài liệu QR Mốc 4</a>).</p>
+
+<section>
+<h2>1. Các điểm lệch tích hợp đã phát hiện &amp; khắc phục khi ghép A + B</h2>
+<table>
+<thead><tr><th>Hạng mục</th><th>Vấn đề khi ghép nhánh A &amp; B</th><th>Cách xử lý trong mã nguồn</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>Trùng Route Controller</b></td>
+  <td><code>BookingsController</code> và <code>CatalogControllers</code> cùng khai báo <code>GET /api/sessions</code>, <code>GET /api/class-types</code>, <code>GET /api/class-types/{slug}</code> và <code>POST /api/sessions/{id}/complete</code> gây lỗi <code>AmbiguousMatchException</code> khi chạy thật.</td>
+  <td>Giữ danh mục &amp; lịch ở <code>ClassTypesController</code> / <code>SessionsController</code> (có kiểm tra quyền <code>trainer=me</code>); giữ <code>POST /api/sessions/{id}/complete</code> ở <code>BookingsController</code> (có đủ khóa 7 ngày QT5 và <code>CompletedAt</code> idempotent). Thêm test reflection tự động chống trùng route.</td>
+</tr>
+<tr>
+  <td><b>Tự động đôn hàng chờ khi huỷ (QT4)</b></td>
+  <td><code>BookingService.Cancel</code> mới đổi trạng thái sang <code>Cancelled</code>, chưa gọi <code>IWaitlistService.PromoteNextFromWaitlistAsync</code>.</td>
+  <td>Tiêm <code>IWaitlistService</code> vào <code>BookingService</code>; chỉ đôn người đầu hàng chờ và phát sự kiện Kafka/Email sau khi commit thành công chuyển trạng thái <code>Booked → Cancelled</code>. Gửi lại yêu cầu huỷ (idempotent) hoặc rời hàng chờ không kích hoạt đôn chỗ.</td>
+</tr>
+<tr>
+  <td><b>Đồng bộ múi giờ QT1 &amp; trạng thái lịch</b></td>
+  <td><code>WaitlistService</code> lấy ngày theo <code>UtcDateTime</code> trong khi <code>BookingService</code> &amp; <code>CheckInRepository</code> dùng UTC+7; <code>CatalogService</code> tự đánh dấu <code>Completed</code> theo <code>EndsAt</code> thay vì <code>CompletedAt</code>; <code>WaitlistRepository</code> chưa lọc dòng <code>Cancelled</code>.</td>
+  <td>Chuyển toàn bộ kiểm tra ngày gói tập sang UTC+7; đồng bộ <code>status = Completed</code> theo <code>CompletedAt</code>; lọc <code>Status != Cancelled</code> trong <code>WaitlistRepository.GetBookingBySessionAndMemberAsync</code>.</td>
+</tr>
+<tr>
+  <td><b>Đồng bộ cache Frontend (TanStack Query)</b></td>
+  <td>Sau khi lễ tân quét QR trên <code>/admin/checkin</code> hoặc hội viên thao tác trên <code>/member/schedule</code>, dữ liệu báo cáo &amp; hàng chờ có thể giữ cache cũ 30 giây.</td>
+  <td>Invalidate đồng thời <code>['sessions']</code>, <code>['waitlist', 'me']</code>, <code>['admin', 'reports', 'attendance']</code>, <code>['admin', 'notifications']</code> và <code>['my-bookings']</code>; sửa cảnh báo ESLint <code>react-hooks/purity</code> ở <code>MemberSchedulePage.tsx</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>2. Đối chiếu cùng một lượt đặt của Bình qua 3 thời điểm</h2>
+<pre>Buổi Yoga 18:00 (sức chứa 1) · An đặt chỗ cuối · Bình hàng chờ #1 · Chi hàng chờ #2
+
+[Thời điểm 1 · Trước khi An huỷ]
+  Lịch buổi tập : 1/1 (Đã đầy)   | An: Booked   | Bình: Waitlisted (#1) | Chi: Waitlisted (#2)
+  Email Worker  : 0 thư          | Báo cáo Admin: Booked=1, CheckedIn=0, Waitlisted=2, FillRate=100%
+
+[Ca ngược · An huỷ muộn lúc 16:01 (&lt; 2 giờ)]
+  API trả 400    | An vẫn Booked | Bình vẫn Waitlisted (#1) | 0 thư gửi đi
+
+[Thời điểm 2 · An huỷ đúng hạn lúc 16:00 (≥ 2 giờ)]
+  BookingService.Cancel → Commit Cancelled → WaitlistService.PromoteNextFromWaitlistAsync
+  Lịch buổi tập : 1/1 (Đã đầy)   | An: Cancelled | Bình: Booked (giữ nguyên BookingId) | Chi: Waitlisted (#1)
+  Email Worker  : 1 thư WaitlistPromoted gửi binh.tran@gymhub.vn (khớp BookingId + EventId chống trùng)
+  Gửi lại huỷ   : Idempotent → Chi vẫn Waitlisted (#1), không gửi thêm thư
+
+[Thời điểm 3 · Lễ tân quét QR của Bình lúc 17:55 (trong cửa sổ ±15 phút)]
+  CheckInService → Redis GETDEL → CheckInRepository ghi CheckIn(BookingId = Bình) &amp; CheckedIn
+  Lịch buổi tập : 1/1 (Bình đã điểm danh vẫn chiếm 1 chỗ)
+  Hàng chờ      : Chi vẫn Waitlisted (#1), KHÔNG bị đôn chỗ, KHÔNG nhận email từ lần quét QR
+  Báo cáo Admin : Booked=0, CheckedIn=1, Waitlisted=1, Cancelled=1, FillRate=100%
+  Quét lại mã cũ: 410 Gone       | HLV chốt buổi sau 19:00: Bình giữ CheckedIn (không bị NoShow)</pre>
+</section>
+
+<section>
+<h2>3. Kết quả kiểm thử tự động</h2>
+<table>
+<thead><tr><th>Bộ kiểm thử</th><th>Lệnh chạy</th><th>Kết quả</th><th>Phạm vi xác minh Mốc 4</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>Backend xUnit</b></td>
+  <td><code>dotnet test GymHub.slnx</code></td>
+  <td><span class="pill">48/48 Passed · 0 Failed</span><br><small>(9 ca PostgreSQL/Redis cần biến môi trường <code>GYMHUB_TEST_POSTGRES</code> &amp; <code>GYMHUB_TEST_REDIS</code>)</small></td>
+  <td>
+    <code>Moc4IntegrationWorkflowTests</code>: chống trùng route toàn API, đồng bộ ngày QT1 (+07:00), luồng 3 thời điểm Waitlist → Email → QR Check-in → Báo cáo, cộng ca <code>[PostgresFact]</code> đầu-cuối trên PostgreSQL thật.
+  </td>
+</tr>
+<tr>
+  <td><b>Frontend Vitest</b></td>
+  <td><code>npm test -- --pool=vmThreads --maxWorkers=1</code></td>
+  <td><span class="pill">26/26 Passed (13 files)</span></td>
+  <td>
+    <code>Moc4IntegrationFlow.test.tsx</code>: xác nhận quét QR invalidate cache Lịch/Hàng chờ/Báo cáo, đối chiếu màn hình <code>/admin/reports</code> (<code>Booked: 0 · Checked-in: 1</code>, <code>100%</code>, đúng 1 email <code>WaitlistPromoted</code>) và màn hình <code>/member/schedule</code> của Bình.
+  </td>
+</tr>
+<tr>
+  <td><b>Typecheck, Lint &amp; Build</b></td>
+  <td><code>npm run typecheck &amp;&amp; npm run lint &amp;&amp; npm run build</code></td>
+  <td><span class="pill">0 errors · 0 warnings</span></td>
+  <td>Build production Vite thành công sạch lỗi TypeScript &amp; ESLint.</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>4. Kịch bản Demo trực tiếp &amp; Minh chứng nộp bài (2 người)</h2>
+<ol>
+  <li><b>Chuẩn bị:</b> Khởi động PostgreSQL, Redis (<code>docker compose up -d redis</code>), Backend (<code>dotnet run --project GymHub.API</code>) và Frontend (<code>npm run dev</code>). Mở 3 phiên trình duyệt riêng: An (<code>an.nguyen@gymhub.vn</code>), Bình (<code>binh.tran@gymhub.vn</code>) và Admin (<code>admin@gymhub.vn</code>).</li>
+  <li><b>Ghi hình Thời điểm 1:</b> Admin tạo buổi Yoga sức chứa <code>1</code> (còn hơn 2 giờ nữa mới bắt đầu). An đặt chỗ cuối → Bình bấm đặt bị <code>409</code> và đồng ý <b>Vào hàng chờ</b> (chụp màn hình trạng thái đầy 1/1 và hàng chờ #1).</li>
+  <li><b>Ghi hình Thời điểm 2:</b> An bấm <b>Huỷ chỗ</b> đúng hạn → mở trang <code>/member/schedule</code> của Bình và tải lại để chứng minh trạng thái đã đổi sang <code>Đã đặt (Booked)</code> với cùng <code>BookingId</code> → mở <code>/admin/reports</code> kiểm tra nhật ký <b>Email Worker</b> có đúng 1 dòng <code>WaitlistPromoted</code> gửi <code>binh.tran@gymhub.vn</code>.</li>
+  <li><b>Ghi hình Thời điểm 3:</b> Trong khung ±15 phút quanh giờ học, Bình mở <code>/member/qr</code> → Admin mở <code>/admin/checkin</code> quét/dán mã (201 <code>CheckedIn</code>), thử dán lại cùng mã để chứng minh lỗi <code>410</code> → mở lại <code>/admin/reports</code> và lịch buổi tập xác nhận <code>Checked-in: 1</code>, lấp đầy <code>100%</code>, không phát thêm email nào cho hàng chờ.</li>
+  <li><b>Chốt buổi &amp; tài khoản bị khoá:</b> HLV đăng nhập <code>/trainer/schedule</code> chốt buổi sau giờ kết thúc (Bình giữ <code>CheckedIn</code>); dùng tài khoản đang bị khoá QT5 chứng minh API trả <code>403</code> kèm thông báo rõ lý do.</li>
+</ol>
+<aside><b>Chạy kiểm thử tích hợp với PostgreSQL &amp; Redis thật trước khi bảo vệ:</b><br>
+<code>$env:GYMHUB_TEST_POSTGRES = "Host=localhost;Port=5432;Database=gymhub;Username=postgres;Password=&lt;MAT_KHAU&gt;"</code><br>
+<code>$env:GYMHUB_TEST_REDIS = "localhost:6379"</code><br>
+<code>dotnet test GymHub.slnx</code> → toàn bộ <b>57/57</b> test (0 skipped) sẽ chạy trực tiếp trên PostgreSQL và Redis.</aside>
+</section>
+</html>

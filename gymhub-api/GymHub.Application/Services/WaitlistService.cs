@@ -185,8 +185,8 @@ public sealed class WaitlistService(
                     $"Tài khoản đang bị tạm khoá đặt lớp đến {member.BookingLockedUntil:dd/MM/yyyy HH:mm} (QT5).");
             }
 
-            // QT1: Kiểm tra gói tập còn Active vào ngày diễn ra buổi tập
-            var sessionDate = DateOnly.FromDateTime(session.StartsAt.UtcDateTime);
+            // QT1: Kiểm tra gói tập còn Active vào ngày diễn ra buổi tập (theo ngày Việt Nam UTC+7)
+            var sessionDate = DateOnly.FromDateTime(session.StartsAt.ToOffset(TimeSpan.FromHours(7)).DateTime);
             var hasMembership = await waitlistRepository.HasActiveMembershipOnAsync(memberId, sessionDate, token);
             if (!hasMembership)
             {
@@ -344,7 +344,7 @@ public sealed class WaitlistService(
             }
 
             var memberMap = await waitlistRepository.GetMembersByIdsAsync(queue.Select(q => q.MemberId), token);
-            var sessionDate = DateOnly.FromDateTime(session.StartsAt.UtcDateTime);
+            var sessionDate = DateOnly.FromDateTime(session.StartsAt.ToOffset(TimeSpan.FromHours(7)).DateTime);
             var skippedReasons = new List<string>();
 
             foreach (var candidate in queue)
