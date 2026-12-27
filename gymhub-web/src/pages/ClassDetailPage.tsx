@@ -180,7 +180,11 @@ export function ClassDetailPage() {
                           )
                         ) : (
                           <Link
-                            to={isMember ? '/member/schedule' : '/login'}
+                            to={
+                              isMember
+                                ? `/member/schedule?session=${session.id}`
+                                : `/login?redirect=${encodeURIComponent('/member/schedule?session=' + session.id)}`
+                            }
                             className={buttonVariants({
                               variant: isFull ? 'outline' : 'default',
                               size: 'sm',

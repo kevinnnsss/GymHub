@@ -9,6 +9,7 @@ namespace GymHub.Infrastructure.Persistence;
 public static class GymHubDbContextConfiguration
 {
     private static readonly NpgsqlNullNameTranslator Labels = new();
+
     public static void ConfigureNpgsql(DbContextOptionsBuilder options, string connectionString)
     {
         options.UseNpgsql(connectionString, pg =>

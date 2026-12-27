@@ -25,13 +25,13 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<GymHubDbContext>());
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
+        services.AddScoped<IMembershipRepository, MembershipRepository>();
         services.AddScoped<IClassTypeRepository, ClassTypeRepository>();
         services.AddScoped<ITrainerRepository, TrainerRepository>();
         services.AddScoped<IClassSessionRepository, ClassSessionRepository>();
         services.AddScoped<IWaitlistRepository, WaitlistRepository>();
         services.AddScoped<IAdminReportRepository, AdminReportRepository>();
-        services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
-        services.AddScoped<IMembershipRepository, MembershipRepository>();
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<KafkaOptions>(configuration.GetSection(KafkaOptions.SectionName));
@@ -50,12 +50,12 @@ public static class DependencyInjection
         services.AddHostedService<BookingNotificationWorker>();
 
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<ICatalogService, CatalogService>();
-        services.AddScoped<IWaitlistService, WaitlistService>();
-        services.AddScoped<IAdminReportService, AdminReportService>();
         services.AddScoped<BookingService>();
         services.AddScoped<SessionQueries>();
         services.AddScoped<IMembershipService, MembershipService>();
+        services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IWaitlistService, WaitlistService>();
+        services.AddScoped<IAdminReportService, AdminReportService>();
 
         return services;
     }
