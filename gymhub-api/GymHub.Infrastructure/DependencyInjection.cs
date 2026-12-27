@@ -1,6 +1,8 @@
 using GymHub.Application.Interfaces;
 using GymHub.Application.Services;
 using GymHub.Infrastructure.Messaging;
+using GymHub.Infrastructure.Caching;
+using StackExchange.Redis;
 using GymHub.Infrastructure.Persistence;
 using GymHub.Infrastructure.Persistence.Repositories;
 using GymHub.Infrastructure.Security;
@@ -38,6 +40,16 @@ public static class DependencyInjection
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IConnectionMultiplexer>(_ =>
+        {
+            var options = ConfigurationOptions.Parse(configuration.GetConnectionString("Redis") ?? "localhost:6379");
+            options.AbortOnConnectFail = false;
+            options.BacklogPolicy = BacklogPolicy.FailFast;
+            return ConnectionMultiplexer.Connect(options);
+        });
+        services.AddSingleton<IQrTokenStore, RedisQrTokenStore>();
+        services.AddScoped<ICheckInRepository, CheckInRepository>();
+        services.AddScoped<CheckInService>();
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 

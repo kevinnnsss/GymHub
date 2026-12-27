@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { setupInterceptors } from '@/shared/api/interceptors'
@@ -18,7 +18,8 @@ import { TrainerSchedulePage } from '@/pages/TrainerSchedulePage'
 import { MemberSchedulePage } from '@/pages/MemberSchedulePage'
 import { MemberOverviewPage } from '@/pages/MemberOverviewPage'
 import { MemberMembershipsPage } from '@/pages/MemberMembershipsPage'
-import { RoleSectionPage } from '@/pages/RoleSectionPage'
+import { MemberQrPage } from '@/pages/MemberQrPage'
+import { AdminCheckInPage } from '@/pages/AdminCheckInPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 const queryClient = new QueryClient({
@@ -31,7 +32,8 @@ const queryClient = new QueryClient({
 })
 
 export function App() {
-  useEffect(() => {
+  // Install auth before the first query on a direct visit to a protected page.
+  useLayoutEffect(() => {
     return setupInterceptors({
       getAccessToken: () => useAuthStore.getState().accessToken,
       setAccessToken: (token) => useAuthStore.getState().setAccessToken(token),
@@ -64,21 +66,7 @@ export function App() {
           >
             <Route index element={<MemberOverviewPage />} />
             <Route path="schedule" element={<MemberSchedulePage />} />
-            <Route
-              path="qr"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 4 · Người A"
-                  title="Mã QR Check-in Động 60 giây"
-                  description="Gọi API lấy token ngẫu nhiên (Redis TTL 60s), vẽ QR kèm đếm ngược và tự làm mới."
-                  endpoints={['GET /api/me/entry-qr']}
-                  checklist={[
-                    'Đếm ngược 60 giây bằng useEffect + setInterval và cleanup đúng cách',
-                    'Hết 60 giây tự động gọi lại GET /api/me/entry-qr để đổi mã mới',
-                  ]}
-                />
-              }
-            />
+            <Route path="qr" element={<MemberQrPage />} />
             <Route path="memberships" element={<MemberMembershipsPage />} />
           </Route>
 
@@ -103,21 +91,7 @@ export function App() {
               </ProtectedRoute>
             }
           >
-            <Route
-              path="checkin"
-              element={
-                <RoleSectionPage
-                  milestone="Mốc 4 · Admin / Lễ tân"
-                  title="Quét QR Check-in tại quầy"
-                  description="Xác thực mã QR 1 lần qua Redis GETDEL và kiểm tra cửa sổ ±15 phút (QT6)."
-                  endpoints={['POST /api/check-ins']}
-                  checklist={[
-                    'Mã hợp lệ hiển thị thông tin hội viên và trạng thái điểm danh lớp',
-                    'Mã đã dùng hoặc quá 60s hiển thị rõ lỗi 410',
-                  ]}
-                />
-              }
-            />
+            <Route path="checkin" element={<AdminCheckInPage />} />
             <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="sessions" element={<AdminSessionsPage />} />
             <Route path="reports" element={<AdminReportsPage />} />

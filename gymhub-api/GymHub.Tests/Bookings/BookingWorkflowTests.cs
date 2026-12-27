@@ -3,6 +3,7 @@ using GymHub.Domain.Entities;
 using GymHub.Domain.Enums;
 using GymHub.Domain.Exceptions;
 using GymHub.Infrastructure.Persistence;
+using GymHub.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Npgsql;
@@ -75,6 +76,54 @@ public sealed class BookingWorkflowTests : IAsyncLifetime
     {
         await using var db = Open();
         await new BookingService(db, clock).Complete(Id(trainer), Id(601), default);
+    }
+
+    [PostgresFact]
+    public async Task CheckIn_accepts_exact_boundaries_and_ignores_cancelled_bookings()
+    {
+        var first = await Book(101);
+        await Cancel(101, first.BookingId);
+        await using var db = Open();
+        var start = await db.ClassSessions.Where(s => s.Id == Id(601)).Select(s => s.StartsAt).SingleAsync();
+        var repo = new CheckInRepository(db);
+        Assert.False((await repo.RecordAsync(Id(101), "cancelled", start, default)).BookingUpdated);
+        await db.ClassSessions.Where(s => s.Id == Id(601)).ExecuteUpdateAsync(u => u.SetProperty(s => s.Capacity, 2));
+        await Book(102);
+        Assert.True((await repo.RecordAsync(Id(102), "early", start.AddMinutes(-15), default)).BookingUpdated);
+        Assert.True((await repo.RecordAsync(Id(102), "again", start, default)).AlreadyCheckedIn);
+        await Book(101, 602);
+        var next = await db.ClassSessions.Where(s => s.Id == Id(602)).Select(s => s.StartsAt).SingleAsync();
+        Assert.True((await repo.RecordAsync(Id(101), "late", next.AddMinutes(15), default)).BookingUpdated);
+    }
+
+    [PostgresFact]
+    public async Task CheckIn_includes_both_boundaries_and_keeps_waitlist_occupied()
+    {
+        await Book(101);
+        await Book(102, wait: true);
+        await using var db = Open();
+        var start = await db.ClassSessions.Where(s => s.Id == Id(601)).Select(s => s.StartsAt).SingleAsync();
+        await db.Members.Where(m => m.Id == Id(101)).ExecuteUpdateAsync(u =>
+            u.SetProperty(m => m.BookingLockedUntil, start.AddDays(1)));
+        var repo = new CheckInRepository(db);
+        foreach (var minute in new[] { -16, 16 })
+            Assert.False((await repo.RecordAsync(Id(101), "outside" + minute, start.AddMinutes(minute), default)).BookingUpdated);
+        Assert.False((await repo.RecordAsync(Id(102), "wait", start, default)).BookingUpdated);
+        async Task<bool> Attempt(int minute)
+        {
+            await using var other = Open();
+            return (await new CheckInRepository(other).RecordAsync(Id(101), "inside" + minute,
+                start.AddMinutes(minute), default)).BookingUpdated;
+        }
+        var results = await Task.WhenAll(Attempt(-15), Attempt(15));
+        Assert.Single(results, updated => updated);
+        Assert.Equal(3, await db.CheckIns.CountAsync(c => c.BookingId == null));
+        Assert.Equal(1, await db.CheckIns.CountAsync(c => c.BookingId != null));
+        Assert.Equal(BookingStatus.Waitlisted, (await db.Bookings.SingleAsync(b => b.MemberId == Id(102)
+            && b.SessionId == Id(601))).Status);
+        await db.Memberships.Where(m => m.MemberId == Id(101)).ExecuteUpdateAsync(u =>
+            u.SetProperty(m => m.EndDate, new DateOnly(2026, 12, 2)));
+        await Assert.ThrowsAsync<ForbiddenDomainException>(() => repo.RecordAsync(Id(101), "expired", start, default));
     }
 
     [PostgresFact]

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { classesApi } from '../api/classes.api'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { reportsKeys } from '@/features/reports/hooks/use-reports'
 import type { SessionFilterParams, SessionFormValues } from '../model/class-type.schema'
 
 export const classKeys = {
@@ -68,6 +69,7 @@ export function useCompleteTrainerSession() {
     mutationFn: (id: string) => classesApi.completeTrainerSession(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: classKeys.allSessions })
+      void queryClient.invalidateQueries({ queryKey: reportsKeys.attendance })
     },
   })
 }
