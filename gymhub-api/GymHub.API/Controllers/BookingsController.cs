@@ -27,36 +27,4 @@ public sealed class BookingsController(BookingService bookings, SessionQueries q
     [HttpPost("bookings/{id:guid}/cancel"), Authorize(Policy = "MemberPolicy")]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct) =>
         Ok(await bookings.Cancel(Actor, id, ct));
-
-    [HttpPost("sessions/{id:guid}/complete"), Authorize(Policy = "TrainerPolicy")]
-    public async Task<IActionResult> Complete(Guid id, CancellationToken ct)
-    {
-        await bookings.Complete(Actor, id, ct);
-        return Ok((await queries.List(Actor, null, null, null, null, id, ct)).Single());
-    }
-
-    [AllowAnonymous, HttpGet("sessions")]
-    public async Task<IActionResult> Sessions(string? trainer, string? type, DateTimeOffset? from,
-        DateTimeOffset? to, CancellationToken ct)
-    {
-        Guid? trainerMember = null;
-        if (trainer == "me")
-        {
-            if (User.Identity?.IsAuthenticated != true) return Unauthorized();
-            if (!User.IsInRole("Trainer")) return Forbid();
-            trainerMember = Actor;
-            trainer = null;
-        }
-        var items = await queries.List(trainerMember, trainer, type, from, to, null, ct);
-        return Ok(new { items, totalCount = items.Count });
-    }
-
-    [AllowAnonymous, HttpGet("class-types")]
-    public async Task<IActionResult> ClassTypes(CancellationToken ct) => Ok(await queries.ClassTypes(null, ct));
-
-    [AllowAnonymous, HttpGet("class-types/{slug}")]
-    public async Task<IActionResult> ClassType(string slug, CancellationToken ct) =>
-        Ok((await queries.ClassTypes(slug, ct)).SingleOrDefault()
-            ?? throw new NotFoundDomainException("Không tìm thấy loại lớp."));
 }
-
