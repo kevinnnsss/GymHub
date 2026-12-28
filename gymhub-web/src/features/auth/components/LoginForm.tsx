@@ -31,10 +31,17 @@ export function LoginForm() {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       const res = await loginMutation.mutateAsync(values)
-      const target =
-        redirectTo && redirectTo.startsWith('/')
-          ? redirectTo
-          : getDefaultRouteForRole(res.user.role)
+      const defaultRoute = getDefaultRouteForRole(res.user.role)
+      let target = defaultRoute
+      if (redirectTo?.startsWith('/')) {
+        const url = new URL(redirectTo, window.location.origin)
+        const section = url.pathname.split('/')[1]?.toLowerCase()
+        const allowed = !['member', 'trainer', 'admin'].includes(section)
+          || section === res.user.role.toLowerCase()
+        if (url.origin === window.location.origin && allowed) {
+          target = url.pathname + url.search + url.hash
+        }
+      }
       navigate(target, { replace: true })
     } catch {
       // Lỗi đã được lưu trong loginMutation.error
