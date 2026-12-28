@@ -7,8 +7,15 @@ echo   Dang khoi dong du an GymHub...
 echo ==========================================
 echo.
 
-where docker >nul 2>&1
-if not errorlevel 1 docker compose -f "%~dp0docker-compose.yml" up -d redis
+if exist "%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe" set "PATH=%LOCALAPPDATA%\Microsoft\dotnet;%PATH%"
+set "GYMHUB_REDIS=%LOCALAPPDATA%\GymHub\Redis\Redis-8.12.2-Windows-x64-msys2"
+if exist "%GYMHUB_REDIS%\redis-server.exe" (
+    "%GYMHUB_REDIS%\redis-cli.exe" -h 127.0.0.1 -p 6379 ping 2>nul | findstr /x PONG >nul
+    if errorlevel 1 start "GymHub Redis" /min /D "%GYMHUB_REDIS%" "%GYMHUB_REDIS%\redis-server.exe" --bind 127.0.0.1 --port 6379 --protected-mode yes
+) else (
+    where docker >nul 2>&1
+    if not errorlevel 1 docker compose -f "%~dp0docker-compose.yml" up -d redis
+)
 echo [1/2] Khoi dong Backend API (http://localhost:8080)...
 start "GymHub Backend (API :8080)" /D "%~dp0gymhub-api" cmd /k "dotnet run --project GymHub.API"
 
