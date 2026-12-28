@@ -71,7 +71,7 @@ export function AdminPaymentsPage() {
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
 
   const { data: plans = [] } = useMembershipPlans()
-  const { data: memberships = [], isLoading } = useAdminMemberships(statusFilter)
+  const { data: memberships = [], isLoading, error: listError } = useAdminMemberships(statusFilter)
   const createPlanMutation = useCreateMembershipPlan()
   const confirmPaymentMutation = useConfirmMembershipPayment()
 
@@ -247,7 +247,7 @@ export function AdminPaymentsPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle className="text-lg">
-                  Hợp đồng gói hội viên ({memberships.length})
+                  Hợp đồng gói hội viên {!isLoading && !listError && <span>({memberships.length})</span>}
                 </CardTitle>
                 <CardDescription>
                   GET /api/admin/memberships · POST /api/memberships/&#123;id&#125;/confirm-payment
@@ -284,6 +284,12 @@ export function AdminPaymentsPage() {
                   <div key={n} className="h-20 animate-pulse rounded-lg bg-muted/50" />
                 ))}
               </div>
+            ) : listError ? (
+              <Alert variant="destructive">
+                {listError instanceof ApiError && listError.status === 403
+                  ? 'Phiên hiện tại không có quyền xem hợp đồng. Hãy đăng nhập bằng tài khoản quản trị.'
+                  : 'Không tải được danh sách hợp đồng. Vui lòng thử lại.'}
+              </Alert>
             ) : memberships.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 Không có hợp đồng gói tập nào khớp với bộ lọc hiện tại.
