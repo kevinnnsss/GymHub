@@ -132,6 +132,23 @@ public sealed class WaitlistRepository(GymHubDbContext db) : IWaitlistRepository
 
 public sealed class AdminReportRepository(GymHubDbContext db) : IAdminReportRepository
 {
+    public async Task<IReadOnlyList<SessionOccupancyDto>> GetSessionOccupancyAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        var start = from.ToUniversalTime();
+        var end = to.ToUniversalTime();
+        return await (from s in db.ClassSessions.AsNoTracking()
+                      join t in db.ClassTypes on s.ClassTypeId equals t.Id
+                      join trainer in db.Trainers on s.TrainerId equals trainer.Id
+                      where s.StartsAt >= start && s.StartsAt < end
+                      orderby s.StartsAt, s.Id
+                      select new SessionOccupancyDto(s.Id, t.Name, trainer.FullName, s.StartsAt, s.Capacity,
+                          db.Bookings.Count(b => b.SessionId == s.Id && (b.Status == BookingStatus.Booked || b.Status == BookingStatus.CheckedIn)),
+                          db.Bookings.Count(b => b.SessionId == s.Id && b.Status == BookingStatus.Waitlisted),
+                          db.Bookings.Count(b => b.SessionId == s.Id && b.Status == BookingStatus.CheckedIn),
+                          db.Bookings.Count(b => b.SessionId == s.Id && b.Status == BookingStatus.NoShow)))
+                     .ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<ClassAttendanceReportItemDto>> GetAttendanceReportAsync(
         DateTimeOffset? from = null,
         DateTimeOffset? to = null,

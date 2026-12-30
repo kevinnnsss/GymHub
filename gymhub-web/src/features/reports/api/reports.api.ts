@@ -16,6 +16,14 @@ export interface TestNotificationInput {
 }
 
 export const reportsApi = {
+  async getOccupancy(weekStart: string) {
+    const res = await httpClient.get('/api/admin/reports/occupancy', { params: { weekStart } })
+    return parseResponse(z.array(z.object({
+      id: z.string(), className: z.string(), trainerName: z.string(), startsAt: z.string(),
+      capacity: z.number(), occupied: z.number(), waitlisted: z.number(), checkedIn: z.number(), noShow: z.number(),
+    })), res.data)
+  },
+
   async getAttendanceReport(): Promise<AttendanceReportSummary> {
     const res = await httpClient.get('/api/admin/reports/attendance')
     return parseResponse(attendanceReportSummarySchema, res.data)

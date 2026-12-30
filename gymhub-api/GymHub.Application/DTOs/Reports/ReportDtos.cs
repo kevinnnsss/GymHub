@@ -22,3 +22,6 @@ public sealed record AttendanceReportSummaryDto(
     int TotalNoShow,
     double OverallFillRate,
     IReadOnlyList<ClassAttendanceReportItemDto> Items);
+
+public sealed record SessionOccupancyDto(Guid Id, string ClassName, string TrainerName,
+    DateTimeOffset StartsAt, int Capacity, int Occupied, int Waitlisted, int CheckedIn, int NoShow);

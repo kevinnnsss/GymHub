@@ -7,7 +7,7 @@ import { reportsApi } from '@/features/reports/api/reports.api'
 
 vi.mock('@/features/reports/api/reports.api', () => ({
   reportsApi: {
-    getAttendanceReport: vi.fn(),
+    getOccupancy: vi.fn(),
     getNotificationLogs: vi.fn(),
     sendTestNotification: vi.fn(),
   },
@@ -30,30 +30,9 @@ describe('AdminReportsPage (Mốc 3 · Báo cáo & Email Worker)', () => {
   })
 
   it('hiển thị bảng báo cáo lấp đầy và cho phép bắn sự kiện mẫu Kafka', async () => {
-    vi.mocked(reportsApi.getAttendanceReport).mockResolvedValue({
-      totalSessions: 5,
-      totalCapacity: 50,
-      totalBooked: 20,
-      totalWaitlisted: 3,
-      totalCheckedIn: 15,
-      totalNoShow: 2,
-      overallFillRate: 70.0,
-      items: [
-        {
-          classTypeId: 'ct-1',
-          classType: 'Yoga cơ bản',
-          classTypeSlug: 'yoga-co-ban',
-          totalSessions: 5,
-          totalCapacity: 50,
-          booked: 20,
-          waitlisted: 3,
-          checkedIn: 15,
-          noShow: 2,
-          cancelled: 1,
-          fillRate: 70.0,
-        },
-      ],
-    })
+    vi.mocked(reportsApi.getOccupancy).mockResolvedValue([
+      { id:'s1', className:'Yoga cơ bản', trainerName:'Mai', startsAt:'2026-12-30T08:00:00Z', capacity:50, occupied:35, waitlisted:3, checkedIn:15, noShow:2 },
+    ])
     vi.mocked(reportsApi.getNotificationLogs).mockResolvedValue([])
     vi.mocked(reportsApi.sendTestNotification).mockResolvedValue({
       eventId: '12345678-1111-2222-3333-444444444444',
@@ -62,10 +41,13 @@ describe('AdminReportsPage (Mốc 3 · Báo cáo & Email Worker)', () => {
 
     renderWithQueryClient()
 
-    expect(await screen.findByText('Yoga cơ bản')).toBeInTheDocument()
+    expect(await screen.findByRole('cell', { name: /Yoga cơ bản/ })).toBeInTheDocument()
     expect(screen.getAllByText('70%').length).toBeGreaterThan(0)
 
     const user = userEvent.setup()
+    await user.click(screen.getByRole('button', {name: /Đông · từ 80%/}))
+    expect(screen.queryByRole('cell', {name: /Yoga cơ bản/})).toBeNull()
+    await user.click(screen.getByText('Nhật ký thông báo'))
     await user.click(screen.getByRole('button', { name: /Bắn sự kiện mẫu Kafka/i }))
 
     await waitFor(() => {

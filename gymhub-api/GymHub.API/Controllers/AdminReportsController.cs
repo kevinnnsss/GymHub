@@ -12,6 +12,16 @@ namespace GymHub.API.Controllers;
 [Route("api/admin/reports")]
 public sealed class AdminReportsController(IAdminReportService reportService) : ControllerBase
 {
+    [HttpGet("occupancy")]
+    public async Task<ActionResult<IReadOnlyList<SessionOccupancyDto>>> GetOccupancy(
+        [FromQuery] DateOnly weekStart, [FromServices] IAdminReportRepository reports, CancellationToken ct)
+    {
+        if (weekStart == default || weekStart.DayOfWeek != DayOfWeek.Monday || weekStart.Year >= 9999)
+            return BadRequest("Vui lòng chọn ngày đầu tuần hợp lệ.");
+        var start = new DateTimeOffset(weekStart.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(7));
+        return Ok(await reports.GetSessionOccupancyAsync(start, start.AddDays(7), ct));
+    }
+
     [HttpGet("attendance")]
     public async Task<ActionResult<AttendanceReportSummaryDto>> GetAttendanceReport(
         [FromQuery] DateTimeOffset? from,

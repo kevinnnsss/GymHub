@@ -30,6 +30,8 @@ public interface IWaitlistRepository
 
 public interface IAdminReportRepository
 {
+    Task<IReadOnlyList<SessionOccupancyDto>> GetSessionOccupancyAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+
     Task<IReadOnlyList<ClassAttendanceReportItemDto>> GetAttendanceReportAsync(
         DateTimeOffset? from = null,
         DateTimeOffset? to = null,
