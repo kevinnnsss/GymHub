@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useSessions } from '@/features/classes/hooks/use-classes'
+import { reportsKeys } from '@/features/reports/hooks/use-reports'
+import { waitlistKeys } from '@/features/waitlist/hooks/use-waitlist'
 import { httpClient } from '@/shared/api/http-client'
 import { ApiError } from '@/shared/api/api-error'
 import { Button } from '@/shared/ui/button'
@@ -17,6 +19,7 @@ export function MemberSchedulePage() {
   const user = useAuthStore(s => s.user)
   const client = useQueryClient()
   const [params] = useSearchParams()
+  const [now] = useState(Date.now)
   const [full, setFull] = useState<string>()
   const [notice, setNotice] = useState('')
   const sessions = useSessions()
@@ -34,10 +37,16 @@ export function MemberSchedulePage() {
     },
     onSuccess: async (response) => {
       setNotice(labels[response.data.status as keyof typeof labels])
-      await Promise.all([client.invalidateQueries({ queryKey: historyKey }), client.invalidateQueries({ queryKey: ['sessions'] })])
+      await Promise.all([
+        client.invalidateQueries({ queryKey: historyKey }),
+        client.invalidateQueries({ queryKey: ['sessions'] }),
+        client.invalidateQueries({ queryKey: waitlistKeys.mine }),
+        client.invalidateQueries({ queryKey: reportsKeys.attendance }),
+        client.invalidateQueries({ queryKey: reportsKeys.notifications }),
+      ])
     },
   })
-  const upcoming = sessions.data?.items.filter(s => s.status === 'Scheduled' && Date.parse(s.startsAt) > Date.now()) ?? []
+  const upcoming = sessions.data?.items.filter(s => s.status === 'Scheduled' && Date.parse(s.startsAt) > now) ?? []
   const selected = params.get('session')
   const ordered = [...upcoming].sort((a, b) => Number(b.id === selected) - Number(a.id === selected))
   return <main className="space-y-5">

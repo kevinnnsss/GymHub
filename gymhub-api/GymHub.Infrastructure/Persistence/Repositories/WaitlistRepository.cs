@@ -56,7 +56,9 @@ public sealed class WaitlistRepository(GymHubDbContext db) : IWaitlistRepository
         Guid memberId,
         CancellationToken ct = default) =>
         db.Bookings.FirstOrDefaultAsync(
-            b => b.SessionId == sessionId && b.MemberId == memberId,
+            b => b.SessionId == sessionId
+                && b.MemberId == memberId
+                && b.Status != BookingStatus.Cancelled,
             ct);
 
     public async Task<IReadOnlyList<Booking>> GetWaitlistQueueAsync(

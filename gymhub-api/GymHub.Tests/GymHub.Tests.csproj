@@ -23,6 +23,7 @@
     <ProjectReference Include="..\GymHub.Domain\GymHub.Domain.csproj" />
     <ProjectReference Include="..\GymHub.Application\GymHub.Application.csproj" />
     <ProjectReference Include="..\GymHub.Infrastructure\GymHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\GymHub.API\GymHub.API.csproj" />
   </ItemGroup>
 
 </Project>

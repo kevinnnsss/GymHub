@@ -74,3 +74,9 @@ Từ thư mục GymHub, chạy `docker compose up -d redis` hoặc dùng Redis 7
 Member gọi `GET /api/me/entry-qr`. Admin gửi `POST /api/check-ins` với JSON `{"token":"…"}`. Mỗi mã dùng một lần trong 60 giây. Khi Redis gián đoạn, tạo lại mã sau khi kết nối phục hồi. Mã mới không thu hồi các mã khác chưa hết hạn.
 
 Chạy `dotnet test GymHub.slnx` trong gymhub-api. Đặt `GYMHUB_TEST_REDIS` đến Redis thử nghiệm và `GYMHUB_TEST_POSTGRES` đến máy chủ PostgreSQL thử nghiệm có quyền CREATEDB để bật test tích hợp. Mỗi ca PostgreSQL dùng một database tạm riêng.
+
+### Tích hợp Mốc 4 · Người B (Lịch, Hàng chờ, Email & QR)
+
+- `BookingService.Cancel` tự động gọi `IWaitlistService.PromoteNextFromWaitlistAsync` ngay sau khi một lượt `Booked` được huỷ hợp lệ (≥ 2 giờ, QT4), phát sự kiện `WaitlistPromoted` để Worker gửi đúng 1 email theo `EventId`.
+- Đã loại bỏ các route trùng giữa `BookingsController` và `CatalogControllers`, đồng bộ ngày hiệu lực gói tập (QT1) theo múi giờ Việt Nam `+07:00`.
+- Xem chi tiết kiểm thử tích hợp và kịch bản demo tại [gymhub-docs/moc4-tich-hop-nguoi-b.html](../gymhub-docs/moc4-tich-hop-nguoi-b.html).

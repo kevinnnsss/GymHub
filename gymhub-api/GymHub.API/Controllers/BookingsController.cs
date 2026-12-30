@@ -27,4 +27,11 @@ public sealed class BookingsController(BookingService bookings, SessionQueries q
     [HttpPost("bookings/{id:guid}/cancel"), Authorize(Policy = "MemberPolicy")]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct) =>
         Ok(await bookings.Cancel(Actor, id, ct));
+
+    [HttpPost("sessions/{id:guid}/complete"), Authorize(Policy = "TrainerPolicy")]
+    public async Task<IActionResult> Complete(Guid id, CancellationToken ct)
+    {
+        await bookings.Complete(Actor, id, ct);
+        return Ok((await queries.List(Actor, null, null, null, null, id, ct)).Single());
+    }
 }

@@ -9,6 +9,7 @@ using GymHub.Infrastructure.Persistence;
 using GymHub.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
@@ -136,6 +137,11 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<GymHubDbContext>();
+    if (db.Database.IsRelational())
+    {
+        await db.Database.MigrateAsync();
+    }
+
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     await GymHubDataSeeder.SeedAsync(db, hasher);
 }
