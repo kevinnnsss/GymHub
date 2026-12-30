@@ -144,6 +144,7 @@ if (app.Configuration.GetValue<bool>("Database:SeedOnStartup"))
 
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     await GymHubDataSeeder.SeedAsync(db, hasher);
+    await GymHubDataSeeder.AddUpcomingDemoSessionsAsync(db, DateTimeOffset.UtcNow);
 }
 
 app.Run();

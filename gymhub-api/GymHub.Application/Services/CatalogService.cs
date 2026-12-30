@@ -346,12 +346,13 @@ public sealed class CatalogService(
             .OrderBy(s => s.StartsAt)
             .ToList();
 
-        var next = typeSessions.FirstOrDefault(s => s.StartsAt >= now) ?? typeSessions.FirstOrDefault();
-        var durationMin = next is not null
-            ? Math.Max(15, (int)Math.Round((next.EndsAt - next.StartsAt).TotalMinutes))
+        var next = typeSessions.FirstOrDefault(s => s.StartsAt >= now && s.CompletedAt is null);
+        var representative = next ?? typeSessions.LastOrDefault();
+        var durationMin = representative is not null
+            ? Math.Max(15, (int)Math.Round((representative.EndsAt - representative.StartsAt).TotalMinutes))
             : 60;
-        var capacity = next?.Capacity ?? 15;
-        var trainerName = next is not null && trainerMap.TryGetValue(next.TrainerId, out var tr)
+        var capacity = representative?.Capacity ?? 15;
+        var trainerName = representative is not null && trainerMap.TryGetValue(representative.TrainerId, out var tr)
             ? tr.FullName
             : "Đang cập nhật";
         var nextSchedule = next is not null

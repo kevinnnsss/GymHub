@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, Calendar, Clock, MapPin, UserCheck, Users } from 'lucide-react'
-import { useClassTypeBySlug, useSessions } from '@/features/classes/hooks/use-classes'
+import { useClassTypeBySlug, useUpcomingClassSessions } from '@/features/classes/hooks/use-classes'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useJoinWaitlist, useLeaveWaitlist, useMyWaitlist } from '@/features/waitlist/hooks/use-waitlist'
 import { ApiError } from '@/shared/api/api-error'
@@ -31,7 +31,7 @@ export function ClassDetailPage() {
   const user = useAuthStore((s) => s.user)
   const isMember = user?.role === 'Member'
   const { data: classType, isLoading } = useClassTypeBySlug(slug)
-  const { data: sessionsData } = useSessions(slug ? { type: slug } : {})
+  const { data: sessionsData } = useUpcomingClassSessions(slug)
   const { data: myWaitlist = [] } = useMyWaitlist(isMember)
   const joinWaitlist = useJoinWaitlist()
   const leaveWaitlist = useLeaveWaitlist()
@@ -73,7 +73,7 @@ export function ClassDetailPage() {
     )
   }
 
-  const upcomingSessions = sessionsData?.items ?? []
+  const upcomingSessions = sessionsData?.items.filter(s => s.status === 'Scheduled' && Date.parse(s.startsAt) >= Date.now()) ?? []
 
   return (
     <div className="space-y-6">

@@ -16,6 +16,16 @@ export function useClassTypes(allowDemo = true) {
   return useQuery({
     queryKey: [...classKeys.allTypes, allowDemo],
     queryFn: () => classesApi.getClassTypes(allowDemo),
+    refetchInterval: 30_000,
+  })
+}
+
+export function useUpcomingClassSessions(slug: string | undefined) {
+  return useQuery({
+    queryKey: [...classKeys.allSessions, 'upcoming', slug],
+    queryFn: () => classesApi.getSessions({ type: slug, from: new Date().toISOString() }),
+    enabled: Boolean(slug),
+    refetchInterval: 30_000,
   })
 }
 

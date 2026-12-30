@@ -11,6 +11,45 @@ public static class GymHubDataSeeder
 
     private static Guid Id(int number) => new($"00000000-0000-0000-0000-{number:D12}");
 
+    public static async Task AddUpcomingDemoSessionsAsync(GymHubDbContext db, DateTimeOffset now)
+    {
+        var offset = TimeSpan.FromHours(7);
+        var today = now.ToOffset(offset).Date;
+        var templates = new[]
+        {
+            (Id(601), DayOfWeek.Thursday),
+            (Id(602), DayOfWeek.Wednesday),
+            (Id(603), DayOfWeek.Saturday)
+        };
+        foreach (var (templateId, weekday) in templates)
+        {
+            var template = await db.ClassSessions.FindAsync(templateId);
+            if (template is null) continue;
+            var daysAhead = ((int)weekday - (int)today.DayOfWeek + 7) % 7;
+            var localStart = today.AddDays(daysAhead) + template.StartsAt.ToOffset(offset).TimeOfDay;
+            var start = new DateTimeOffset(localStart, offset).ToUniversalTime();
+            if (start < now) start = start.AddDays(7);
+            for (var week = 0; week < 2; week++, start = start.AddDays(7))
+            {
+                var end = start + (template.EndsAt - template.StartsAt);
+                if (await db.ClassSessions.AnyAsync(s =>
+                    (s.TrainerId == template.TrainerId || s.RoomName == template.RoomName)
+                    && s.StartsAt < end && s.EndsAt > start)) continue;
+                db.ClassSessions.Add(new ClassSession
+                {
+                    Id = Guid.NewGuid(),
+                    ClassTypeId = template.ClassTypeId,
+                    TrainerId = template.TrainerId,
+                    RoomName = template.RoomName,
+                    Capacity = template.Capacity,
+                    StartsAt = start,
+                    EndsAt = end
+                });
+            }
+        }
+        await db.SaveChangesAsync();
+    }
+
     public static async Task SeedAsync(
         GymHubDbContext db,
         IPasswordHasher passwordHasher,

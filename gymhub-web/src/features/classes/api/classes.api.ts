@@ -55,6 +55,19 @@ function filterDemoSessions(filters: SessionFilterParams): SessionListResponse {
   return { items: list, totalCount: list.length }
 }
 
+function demoClassTypes() {
+  const upcoming = filterDemoSessions({ from: new Date().toISOString() }).items
+  return DEMO_CLASS_TYPES.map(type => {
+    const next = upcoming.find(s => s.classTypeId === type.id && s.status === 'Scheduled')
+    const nextSchedule = next
+      ? new Date(next.startsAt).toLocaleString('vi-VN', {
+          weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+        }) + ' – ' + new Date(next.endsAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      : 'Chưa có lịch sắp tới'
+    return { ...type, nextSchedule }
+  })
+}
+
 export const classesApi = {
   async getClassTypes(allowDemo = true): Promise<ClassType[]> {
     try {
@@ -62,7 +75,7 @@ export const classesApi = {
       return parseResponse(z.array(classTypeSchema), res.data)
     } catch (error) {
       if (allowDemo && isOfflineNetworkError(error)) {
-        return DEMO_CLASS_TYPES
+        return demoClassTypes()
       }
       throw error
     }
@@ -89,7 +102,7 @@ export const classesApi = {
         return null
       }
       if (isOfflineNetworkError(error)) {
-        return DEMO_CLASS_TYPES.find((c) => c.slug === slug) ?? null
+        return demoClassTypes().find((c) => c.slug === slug) ?? null
       }
       throw error
     }

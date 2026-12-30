@@ -12,6 +12,13 @@ export const DEMO_TRAINERS: Trainer[] = [
   { id: 'demo-trainer-3', fullName: 'HLV Phạm Ngọc Mai', specialty: 'Zumba & Cardio' },
 ]
 
+function demoTime(daysAhead: number, hour: number, minute = 0) {
+  const date = new Date()
+  date.setDate(date.getDate() + daysAhead)
+  date.setHours(hour, minute, 0, 0)
+  return date.toISOString()
+}
+
 export const INITIAL_DEMO_SESSIONS: ClassSession[] = [
   {
     id: 'ses-101',
@@ -21,8 +28,8 @@ export const INITIAL_DEMO_SESSIONS: ClassSession[] = [
     trainerId: 'demo-trainer-1',
     trainerName: 'HLV Trần Quốc Bình',
     room: 'Studio Yoga 1',
-    startsAt: '2026-12-25T18:00:00',
-    endsAt: '2026-12-25T19:00:00',
+    startsAt: demoTime(0, 18, 0),
+    endsAt: demoTime(0, 19, 0),
     capacity: 15,
     bookedCount: 14,
     status: 'Scheduled',
@@ -40,8 +47,8 @@ export const INITIAL_DEMO_SESSIONS: ClassSession[] = [
     trainerId: 'demo-trainer-2',
     trainerName: 'HLV Lê Hoàng Nam',
     room: 'Phòng Boxing B',
-    startsAt: '2026-12-25T19:30:00',
-    endsAt: '2026-12-25T20:30:00',
+    startsAt: demoTime(0, 19, 30),
+    endsAt: demoTime(0, 20, 30),
     capacity: 15,
     bookedCount: 15,
     status: 'Scheduled',
@@ -58,8 +65,8 @@ export const INITIAL_DEMO_SESSIONS: ClassSession[] = [
     trainerId: 'demo-trainer-3',
     trainerName: 'HLV Phạm Ngọc Mai',
     room: 'Studio Dance 2',
-    startsAt: '2026-12-26T08:00:00',
-    endsAt: '2026-12-26T08:45:00',
+    startsAt: demoTime(1, 8, 0),
+    endsAt: demoTime(1, 8, 45),
     capacity: 20,
     bookedCount: 11,
     status: 'Scheduled',
@@ -75,8 +82,8 @@ export const INITIAL_DEMO_SESSIONS: ClassSession[] = [
     trainerId: 'demo-trainer-1',
     trainerName: 'HLV Trần Quốc Bình',
     room: 'Studio Yoga 1',
-    startsAt: '2026-12-26T09:00:00',
-    endsAt: '2026-12-26T10:00:00',
+    startsAt: demoTime(1, 9, 0),
+    endsAt: demoTime(1, 10, 0),
     capacity: 15,
     bookedCount: 8,
     status: 'Scheduled',
