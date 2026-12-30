@@ -13,7 +13,17 @@ public interface ITrainerRepository
 {
     Task<IReadOnlyList<Trainer>> GetAllAsync(CancellationToken ct = default);
     Task<Trainer?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<Trainer?> GetByIdForUpdateAsync(Guid id, CancellationToken ct = default);
     Task<Trainer?> GetByMemberIdAsync(Guid memberId, CancellationToken ct = default);
+    Task<Trainer?> GetByMemberIdForUpdateAsync(Guid memberId, CancellationToken ct = default);
+    Task<bool> ExistsBySlugAsync(string slug, Guid? excludeTrainerId = null, CancellationToken ct = default);
+    Task<bool> HasSessionsAsync(Guid trainerId, CancellationToken ct = default);
+    Task<IReadOnlyDictionary<Guid, int>> GetWeeklySessionCountsAsync(
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        CancellationToken ct = default);
+    Task AddAsync(Trainer trainer, CancellationToken ct = default);
+    void Remove(Trainer trainer);
 }
 
 public interface IClassSessionRepository

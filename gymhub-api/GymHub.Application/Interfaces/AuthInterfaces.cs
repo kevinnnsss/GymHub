@@ -21,6 +21,7 @@ public interface IJwtTokenGenerator
 
 public interface IMemberRepository
 {
+    Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken ct = default);
     Task<Member?> GetByEmailAsync(string normalizedEmail, CancellationToken ct = default);
     Task<Member?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task<bool> ExistsByEmailAsync(string normalizedEmail, CancellationToken ct = default);

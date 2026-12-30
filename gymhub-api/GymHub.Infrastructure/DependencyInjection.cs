@@ -68,6 +68,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IWaitlistService, WaitlistService>();
         services.AddScoped<IAdminReportService, AdminReportService>();
+        services.AddScoped<IAdminManagementService, AdminManagementService>();
 
         return services;
     }

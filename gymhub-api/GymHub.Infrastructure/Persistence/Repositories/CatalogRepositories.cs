@@ -25,8 +25,44 @@ public sealed class TrainerRepository(GymHubDbContext db) : ITrainerRepository
     public Task<Trainer?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         db.Trainers.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    public Task<Trainer?> GetByIdForUpdateAsync(Guid id, CancellationToken ct = default) =>
+        db.Trainers.FirstOrDefaultAsync(x => x.Id == id, ct);
+
     public Task<Trainer?> GetByMemberIdAsync(Guid memberId, CancellationToken ct = default) =>
         db.Trainers.AsNoTracking().FirstOrDefaultAsync(x => x.MemberId == memberId, ct);
+
+    public Task<Trainer?> GetByMemberIdForUpdateAsync(Guid memberId, CancellationToken ct = default) =>
+        db.Trainers.FirstOrDefaultAsync(x => x.MemberId == memberId, ct);
+
+    public Task<bool> ExistsBySlugAsync(string slug, Guid? excludeTrainerId = null, CancellationToken ct = default)
+    {
+        var query = db.Trainers.AsNoTracking().Where(x => x.Slug == slug);
+        if (excludeTrainerId.HasValue)
+        {
+            query = query.Where(x => x.Id != excludeTrainerId.Value);
+        }
+
+        return query.AnyAsync(ct);
+    }
+
+    public Task<bool> HasSessionsAsync(Guid trainerId, CancellationToken ct = default) =>
+        db.ClassSessions.AsNoTracking().AnyAsync(s => s.TrainerId == trainerId, ct);
+
+    public async Task<IReadOnlyDictionary<Guid, int>> GetWeeklySessionCountsAsync(
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        CancellationToken ct = default) =>
+        await db.ClassSessions.AsNoTracking()
+            .Where(s => s.StartsAt >= fromUtc && s.StartsAt < toUtc)
+            .GroupBy(s => s.TrainerId)
+            .Select(g => new { TrainerId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.TrainerId, x => x.Count, ct);
+
+    public Task AddAsync(Trainer trainer, CancellationToken ct = default) =>
+        db.Trainers.AddAsync(trainer, ct).AsTask();
+
+    public void Remove(Trainer trainer) =>
+        db.Trainers.Remove(trainer);
 }
 
 public sealed class ClassSessionRepository(GymHubDbContext db) : IClassSessionRepository

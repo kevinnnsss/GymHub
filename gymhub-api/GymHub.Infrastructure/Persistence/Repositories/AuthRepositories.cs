@@ -6,6 +6,9 @@ namespace GymHub.Infrastructure.Persistence.Repositories;
 
 public sealed class MemberRepository(GymHubDbContext db) : IMemberRepository
 {
+    public async Task<IReadOnlyList<Member>> GetAllAsync(CancellationToken ct = default) =>
+        await db.Members.AsNoTracking().OrderByDescending(m => m.CreatedAt).ToListAsync(ct);
+
     public Task<Member?> GetByEmailAsync(string normalizedEmail, CancellationToken ct = default) =>
         db.Members.FirstOrDefaultAsync(m => m.Email == normalizedEmail, ct);
 
