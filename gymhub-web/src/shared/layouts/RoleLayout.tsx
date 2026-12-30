@@ -4,11 +4,13 @@ import {
   BarChart3,
   Calendar,
   CreditCard,
+  Store,
   Home,
   LogOut,
   Menu,
   QrCode,
   ScanLine,
+  ShieldCheck,
   Users,
   X,
   type LucideIcon,
@@ -16,7 +18,6 @@ import {
 import type { UserRole } from '@/features/auth/model/auth.schema'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Button } from '@/shared/ui/button'
-import { Badge } from '@/shared/ui/badge'
 import { cn } from '@/shared/lib/utils'
 
 interface NavItem {
@@ -45,7 +46,10 @@ const ROLE_NAV: Record<UserRole, { title: string; items: NavItem[] }> = {
     items: [
       { to: '/admin/checkin', label: 'Quét QR Check-in', icon: ScanLine },
       { to: '/admin/payments', label: 'Xác nhận thanh toán', icon: CreditCard },
+      { to: '/admin/plans', label: 'Danh mục gói tập', icon: Store },
       { to: '/admin/sessions', label: 'Quản lý lịch buổi lớp', icon: Calendar },
+      { to: '/admin/trainers', label: 'Huấn luyện viên', icon: Users },
+      { to: '/admin/accounts', label: 'Quản lý tài khoản', icon: ShieldCheck },
       { to: '/admin/reports', label: 'Báo cáo lấp đầy', icon: BarChart3 },
     ],
   },
@@ -61,6 +65,9 @@ export function RoleLayout({ role }: RoleLayoutProps) {
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
   const config = ROLE_NAV[role]
+
+  const displayName = user?.fullName?.trim() || { Admin: 'Quản trị viên', Trainer: 'Huấn luyện viên', Member: 'Hội viên' }[role]
+  const initials = displayName.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toLocaleUpperCase('vi')
 
   const handleLogout = () => {
     logout()
@@ -80,11 +87,11 @@ export function RoleLayout({ role }: RoleLayoutProps) {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 lg:self-start lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b px-5">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b px-5">
           <Link to="/">
             <img src="/gymhub-teal-horizontal.png" alt="GymHub" className="h-12 w-36" />
           </Link>
@@ -99,13 +106,11 @@ export function RoleLayout({ role }: RoleLayoutProps) {
           </Button>
         </div>
 
-        <div className="px-4 pt-4 pb-2">
-          <Badge variant="secondary" className="uppercase tracking-wider">
-            {config.title}
-          </Badge>
-        </div>
+        <p className="shrink-0 px-5 pt-4 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {config.title}
+        </p>
 
-        <nav className="flex-1 space-y-1 px-3 py-2">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {config.items.map((item) => {
             const Icon = item.icon
             return (
@@ -130,12 +135,17 @@ export function RoleLayout({ role }: RoleLayoutProps) {
           })}
         </nav>
 
-        <div className="border-t p-4">
-          <div className="mb-3 truncate">
-            <p className="truncate text-sm font-semibold">{user?.fullName ?? 'Người dùng'}</p>
-            <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+        <div className="m-3 shrink-0 rounded-xl bg-primary/10 p-3">
+          <div className="flex items-center gap-3 border-b border-primary/20 pb-3">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold" title={displayName}>{displayName}</p>
+              <p className="truncate text-xs text-muted-foreground" title={user?.email}>{user?.email}</p>
+            </div>
           </div>
-          <Button variant="outline" size="sm" className="w-full" onClick={handleLogout}>
+          <Button variant="ghost" size="sm" className="mt-1 w-full justify-start hover:bg-primary/10" onClick={handleLogout}>
             <LogOut className="size-4" />
             Đăng xuất
           </Button>

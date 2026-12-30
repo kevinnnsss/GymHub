@@ -12,8 +12,11 @@ import { ClassDetailPage } from '@/pages/ClassDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { AdminPlansPage } from '@/pages/AdminPlansPage'
 import { AdminPaymentsPage } from '@/pages/AdminPaymentsPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
+import { AdminTrainersPage } from '@/pages/AdminTrainersPage'
+import { AdminAccountsPage } from '@/pages/AdminAccountsPage'
 import { TrainerSchedulePage } from '@/pages/TrainerSchedulePage'
 import { MemberSchedulePage } from '@/pages/MemberSchedulePage'
 import { MemberOverviewPage } from '@/pages/MemberOverviewPage'
@@ -92,8 +95,11 @@ export function App() {
             }
           >
             <Route path="checkin" element={<AdminCheckInPage />} />
+            <Route path="plans" element={<AdminPlansPage />} />
             <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="sessions" element={<AdminSessionsPage />} />
+            <Route path="trainers" element={<AdminTrainersPage />} />
+            <Route path="accounts" element={<AdminAccountsPage />} />
             <Route path="reports" element={<AdminReportsPage />} />
           </Route>
         </Routes>
