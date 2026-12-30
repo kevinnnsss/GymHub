@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AdminPlansPage } from '@/pages/AdminPlansPage'
 import { AdminPaymentsPage } from '@/pages/AdminPaymentsPage'
 import { membershipsApi, resetDemoMembershipsStore } from '../api/memberships.api'
 import {
@@ -10,19 +11,21 @@ import {
 } from '../model/demo-memberships.data'
 import { ApiError } from '@/shared/api/api-error'
 
-function renderAdminPayments() {
+function renderAdminPayments(page = <AdminPaymentsPage />) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <AdminPaymentsPage />
+      {page}
     </QueryClientProvider>,
   )
 }
 
 describe('AdminPaymentsPage (Mốc 2 · Admin tạo loại gói & xác nhận thu tiền)', () => {
   beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
     resetDemoMembershipsStore()
     vi.restoreAllMocks()
     vi.spyOn(membershipsApi, 'getPlans').mockResolvedValue(INITIAL_DEMO_PLANS)
@@ -41,12 +44,16 @@ describe('AdminPaymentsPage (Mốc 2 · Admin tạo loại gói & xác nhận th
 
     renderAdminPayments()
 
-    const confirmBtn = await screen.findByRole('button', { name: /xác nhận đã thu/i })
+    await user.type(screen.getByRole('searchbox'), 'le minh chi')
+    vi.mocked(membershipsApi.getAdminMemberships).mockResolvedValue([{ ...pendingItem, status: 'Active' }])
+    const confirmBtn = await screen.findByRole('button', { name: /^Xác nhận thu$/i })
     await user.click(confirmBtn)
 
-    expect(confirmSpy).toHaveBeenCalledWith(pendingItem.id)
+    expect(confirmSpy).not.toHaveBeenCalled()
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đã thu đủ tiền' }))
+    expect(confirmSpy).toHaveBeenCalledWith(pendingItem.id, false)
     expect(
-      await screen.findByText(/Đã xác nhận thu tiền cho Lê Minh Chi.*chuyển sang Active/i),
+      await screen.findByText(/Đã xác nhận thu tiền cho Lê Minh Chi.*đang hiệu lực/i),
     ).toBeInTheDocument()
   })
 
@@ -59,11 +66,12 @@ describe('AdminPaymentsPage (Mốc 2 · Admin tạo loại gói & xác nhận th
       }),
     )
 
-    renderAdminPayments()
+    renderAdminPayments(<AdminPlansPage />)
 
+    await user.click(screen.getByRole('button', { name: 'Tạo loại gói' }))
     const nameInput = await screen.findByLabelText(/tên loại gói/i)
     await user.type(nameInput, 'Gói 1 Tháng Cơ Bản')
-    await user.click(screen.getByRole('button', { name: /tạo loại gói/i }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /tạo loại gói/i }))
 
     expect(
       await screen.findByText(/Loại gói tập 'Gói 1 Tháng Cơ Bản' đã tồn tại/i),

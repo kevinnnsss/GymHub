@@ -59,19 +59,19 @@ function calculateDemoPrice(basePrice: number, promoCode?: string): number {
 }
 
 export const membershipsApi = {
-  async getPlans(): Promise<MembershipPlan[]> {
+  async getPlans(allowDemo = true): Promise<MembershipPlan[]> {
     try {
       const res = await httpClient.get('/api/membership-plans')
       return parseResponse(z.array(membershipPlanSchema), res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         return [...demoPlansStore]
       }
       throw error
     }
   },
 
-  async createPlan(payload: CreatePlanFormValues): Promise<MembershipPlan> {
+  async createPlan(payload: CreatePlanFormValues, allowDemo = true): Promise<MembershipPlan> {
     try {
       const res = await httpClient.post('/api/admin/membership-plans', {
         name: payload.name.trim(),
@@ -81,7 +81,7 @@ export const membershipsApi = {
       })
       return parseResponse(membershipPlanSchema, res.data)
     } catch (error) {
-      if (!isOfflineNetworkError(error)) {
+      if (!allowDemo || !isOfflineNetworkError(error)) {
         throw error
       }
 
@@ -110,7 +110,7 @@ export const membershipsApi = {
     }
   },
 
-  async purchaseMembership(payload: PurchaseMembershipFormValues): Promise<Membership> {
+  async purchaseMembership(payload: PurchaseMembershipFormValues, allowDemo = true): Promise<Membership> {
     try {
       const res = await httpClient.post('/api/memberships', {
         planId: payload.planId,
@@ -118,7 +118,7 @@ export const membershipsApi = {
       })
       return parseResponse(membershipSchema, res.data)
     } catch (error) {
-      if (!isOfflineNetworkError(error)) {
+      if (!allowDemo || !isOfflineNetworkError(error)) {
         throw error
       }
 
@@ -154,12 +154,12 @@ export const membershipsApi = {
     }
   },
 
-  async getMyMemberships(): Promise<Membership[]> {
+  async getMyMemberships(allowDemo = true): Promise<Membership[]> {
     try {
       const res = await httpClient.get('/api/me/memberships')
       return parseResponse(z.array(membershipSchema), res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         const currentUserId = useAuthStore.getState().user?.id ?? 'demo-member-1'
         return demoMembershipsStore.filter((m) => m.memberId === currentUserId)
       }
@@ -167,14 +167,14 @@ export const membershipsApi = {
     }
   },
 
-  async getAdminMemberships(status?: MembershipStatus | ''): Promise<Membership[]> {
+  async getAdminMemberships(status?: MembershipStatus | '', allowDemo = true): Promise<Membership[]> {
     try {
       const res = await httpClient.get('/api/admin/memberships', {
         params: status ? { status } : undefined,
       })
       return parseResponse(z.array(membershipSchema), res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         if (!status) {
           return [...demoMembershipsStore]
         }
@@ -184,14 +184,14 @@ export const membershipsApi = {
     }
   },
 
-  async confirmPayment(membershipId: string): Promise<Membership> {
+  async confirmPayment(membershipId: string, allowDemo = true): Promise<Membership> {
     try {
       const res = await httpClient.post(
         `/api/memberships/${encodeURIComponent(membershipId)}/confirm-payment`,
       )
       return parseResponse(membershipSchema, res.data)
     } catch (error) {
-      if (!isOfflineNetworkError(error)) {
+      if (!allowDemo || !isOfflineNetworkError(error)) {
         throw error
       }
 

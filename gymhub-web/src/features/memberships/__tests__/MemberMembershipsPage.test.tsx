@@ -23,6 +23,8 @@ function renderMemberMemberships() {
 
 describe('MemberMembershipsPage (Mốc 2 · Hội viên mua gói tập)', () => {
   beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
     resetDemoMembershipsStore()
     vi.restoreAllMocks()
     vi.spyOn(membershipsApi, 'getPlans').mockResolvedValue(INITIAL_DEMO_PLANS)
@@ -50,19 +52,20 @@ describe('MemberMembershipsPage (Mốc 2 · Hội viên mua gói tập)', () => 
 
     renderMemberMemberships()
 
+    await user.click((await screen.findAllByRole('button', { name: 'Chọn gói' }))[0])
     const promoInput = await screen.findByLabelText(/mã ưu đãi/i)
     await user.type(promoInput, 'SINHVIEN')
 
     expect(await screen.findByText(/Ưu đãi sinh viên \(-20%\)/i)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /mua gói tập/i }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đăng ký' }))
 
     expect(purchaseSpy).toHaveBeenCalledWith({
       planId: INITIAL_DEMO_PLANS[0].id,
       promoCode: 'SINHVIEN',
-    })
+    }, false)
     expect(
-      await screen.findByText(/trạng thái PendingPayment\. Vui lòng thanh toán tại quầy/i),
+      await screen.findByText(/Vui lòng thanh toán tại quầy/i),
     ).toBeInTheDocument()
   })
 
@@ -77,9 +80,10 @@ describe('MemberMembershipsPage (Mốc 2 · Hội viên mua gói tập)', () => 
 
     renderMemberMemberships()
 
+    await user.click((await screen.findAllByRole('button', { name: 'Chọn gói' }))[0])
     const promoInput = await screen.findByLabelText(/mã ưu đãi/i)
     await user.type(promoInput, 'SAI_MA')
-    await user.click(await screen.findByRole('button', { name: /mua gói tập/i }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận đăng ký' }))
 
     expect(await screen.findByText(/Mã ưu đãi 'SAI_MA' không hợp lệ/i)).toBeInTheDocument()
   })

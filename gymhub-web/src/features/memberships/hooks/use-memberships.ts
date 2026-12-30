@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { membershipsApi } from '../api/memberships.api'
 import type {
@@ -13,31 +14,36 @@ export const membershipKeys = {
   adminByStatus: (status: MembershipStatus | '') => ['admin-memberships', status] as const,
 }
 
-export function useMembershipPlans() {
+export function useMembershipPlans(allowDemo = true) {
   return useQuery({
-    queryKey: membershipKeys.plans,
-    queryFn: () => membershipsApi.getPlans(),
+    queryKey: [...membershipKeys.plans, allowDemo],
+    queryFn: () => membershipsApi.getPlans(allowDemo),
+    refetchOnMount: allowDemo ? true : 'always',
+    refetchInterval: allowDemo ? false : 10000,
   })
 }
 
-export function useMyMemberships() {
+export function useMyMemberships(allowDemo = true) {
+  const userId = useAuthStore(s => s.user?.id)
   return useQuery({
-    queryKey: membershipKeys.myList,
-    queryFn: () => membershipsApi.getMyMemberships(),
+    queryKey: [...membershipKeys.myList, userId, allowDemo],
+    queryFn: () => membershipsApi.getMyMemberships(allowDemo),
+    refetchInterval: query => !allowDemo && query.state.data?.some(m => m.status === 'PendingPayment') ? 10000 : false,
   })
 }
 
 export function useAdminMemberships(status: MembershipStatus | '' = '') {
   return useQuery({
     queryKey: membershipKeys.adminByStatus(status),
-    queryFn: () => membershipsApi.getAdminMemberships(status),
+    queryFn: () => membershipsApi.getAdminMemberships(status, false),
+    refetchInterval: 10000,
   })
 }
 
 export function useCreateMembershipPlan() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (payload: CreatePlanFormValues) => membershipsApi.createPlan(payload),
+    mutationFn: (payload: CreatePlanFormValues) => membershipsApi.createPlan(payload, false),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: membershipKeys.plans })
     },
@@ -48,7 +54,7 @@ export function usePurchaseMembership() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload: PurchaseMembershipFormValues) =>
-      membershipsApi.purchaseMembership(payload),
+      membershipsApi.purchaseMembership(payload, false),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: membershipKeys.myList })
       void queryClient.invalidateQueries({ queryKey: membershipKeys.adminAll })
@@ -59,7 +65,7 @@ export function usePurchaseMembership() {
 export function useConfirmMembershipPayment() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (membershipId: string) => membershipsApi.confirmPayment(membershipId),
+    mutationFn: (membershipId: string) => membershipsApi.confirmPayment(membershipId, false),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: membershipKeys.adminAll })
       void queryClient.invalidateQueries({ queryKey: membershipKeys.myList })
