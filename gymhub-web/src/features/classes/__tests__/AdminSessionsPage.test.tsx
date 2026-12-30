@@ -20,6 +20,8 @@ function renderAdminSessions() {
 
 describe('AdminSessionsPage (Mốc 2 · Quản lý buổi lớp & QT3)', () => {
   beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
     resetDemoSessionsStore()
     vi.restoreAllMocks()
     vi.spyOn(classesApi, 'getClassTypes').mockResolvedValue(DEMO_CLASS_TYPES)
@@ -33,11 +35,12 @@ describe('AdminSessionsPage (Mốc 2 · Quản lý buổi lớp & QT3)', () => {
   it('báo lỗi khi thời gian kết thúc không sau thời gian bắt đầu', async () => {
     const user = userEvent.setup()
     renderAdminSessions()
+    await user.click(await screen.findByRole('button', { name: /tạo buổi lớp/i }))
 
     const endsAtInput = await screen.findByLabelText(/kết thúc/i)
     await user.clear(endsAtInput)
-    await user.type(endsAtInput, '2026-12-27T17:30')
-    await user.click(screen.getByRole('button', { name: /tạo buổi lớp/i }))
+    await user.type(endsAtInput, '2000-01-01T00:00')
+    await user.click(screen.getByRole('button', { name: /lưu buổi lớp/i }))
 
     expect(
       await screen.findByText('Thời gian kết thúc phải sau thời gian bắt đầu.'),
@@ -54,8 +57,9 @@ describe('AdminSessionsPage (Mốc 2 · Quản lý buổi lớp & QT3)', () => {
     )
 
     renderAdminSessions()
-
     await user.click(await screen.findByRole('button', { name: /tạo buổi lớp/i }))
+
+    await user.click(await screen.findByRole('button', { name: /lưu buổi lớp/i }))
 
     expect(
       await screen.findByText(/HLV đã có lịch dạy "Yoga Cơ Bản" bị trùng giờ \(QT3\)/i),

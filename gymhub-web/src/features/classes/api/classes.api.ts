@@ -56,24 +56,24 @@ function filterDemoSessions(filters: SessionFilterParams): SessionListResponse {
 }
 
 export const classesApi = {
-  async getClassTypes(): Promise<ClassType[]> {
+  async getClassTypes(allowDemo = true): Promise<ClassType[]> {
     try {
       const res = await httpClient.get('/api/class-types')
       return parseResponse(z.array(classTypeSchema), res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         return DEMO_CLASS_TYPES
       }
       throw error
     }
   },
 
-  async getTrainers(): Promise<Trainer[]> {
+  async getTrainers(allowDemo = true): Promise<Trainer[]> {
     try {
       const res = await httpClient.get('/api/trainers')
       return parseResponse(z.array(trainerSchema), res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         return DEMO_TRAINERS
       }
       throw error
@@ -95,19 +95,19 @@ export const classesApi = {
     }
   },
 
-  async getSessions(filters: SessionFilterParams = {}): Promise<SessionListResponse> {
+  async getSessions(filters: SessionFilterParams = {}, allowDemo = true): Promise<SessionListResponse> {
     try {
       const res = await httpClient.get('/api/sessions', { params: filters })
       return parseResponse(sessionListResponseSchema, res.data)
     } catch (error) {
-      if (isOfflineNetworkError(error)) {
+      if (allowDemo && isOfflineNetworkError(error)) {
         return filterDemoSessions(filters)
       }
       throw error
     }
   },
 
-  async createAdminSession(payload: SessionFormValues): Promise<ClassSession> {
+  async createAdminSession(payload: SessionFormValues, allowDemo = true): Promise<ClassSession> {
     try {
       const res = await httpClient.post('/api/admin/sessions', {
         ...payload,
@@ -116,7 +116,7 @@ export const classesApi = {
       })
       return parseResponse(classSessionSchema, res.data)
     } catch (error) {
-      if (!isOfflineNetworkError(error)) {
+      if (!allowDemo || !isOfflineNetworkError(error)) {
         throw error
       }
 
@@ -150,7 +150,7 @@ export const classesApi = {
     }
   },
 
-  async updateAdminSession(id: string, payload: SessionFormValues): Promise<ClassSession> {
+  async updateAdminSession(id: string, payload: SessionFormValues, allowDemo = true): Promise<ClassSession> {
     try {
       const res = await httpClient.post(`/api/admin/sessions/${encodeURIComponent(id)}/update`, {
         ...payload,
@@ -159,7 +159,7 @@ export const classesApi = {
       })
       return parseResponse(classSessionSchema, res.data)
     } catch (error) {
-      if (!isOfflineNetworkError(error)) {
+      if (!allowDemo || !isOfflineNetworkError(error)) {
         throw error
       }
 

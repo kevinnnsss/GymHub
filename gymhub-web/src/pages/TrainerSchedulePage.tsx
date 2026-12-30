@@ -26,7 +26,7 @@ function formatWindow(startsAt: string, endsAt: string): string {
 }
 
 export function TrainerSchedulePage() {
-  const { data, isLoading } = useSessions({ trainer: 'me' })
+  const { data, isLoading } = useSessions({ trainer: 'me' }, false)
   const completeMutation = useCompleteTrainerSession()
   const [notice, setNotice] = useState<string | null>(null)
 

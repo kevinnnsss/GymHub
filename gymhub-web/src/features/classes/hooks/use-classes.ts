@@ -12,17 +12,17 @@ export const classKeys = {
   allSessions: ['sessions'] as const,
 }
 
-export function useClassTypes() {
+export function useClassTypes(allowDemo = true) {
   return useQuery({
-    queryKey: classKeys.allTypes,
-    queryFn: () => classesApi.getClassTypes(),
+    queryKey: [...classKeys.allTypes, allowDemo],
+    queryFn: () => classesApi.getClassTypes(allowDemo),
   })
 }
 
-export function useTrainers() {
+export function useTrainers(allowDemo = true) {
   return useQuery({
-    queryKey: classKeys.trainers,
-    queryFn: () => classesApi.getTrainers(),
+    queryKey: [...classKeys.trainers, allowDemo],
+    queryFn: () => classesApi.getTrainers(allowDemo),
   })
 }
 
@@ -34,18 +34,19 @@ export function useClassTypeBySlug(slug: string | undefined) {
   })
 }
 
-export function useSessions(filters: SessionFilterParams = {}) {
+export function useSessions(filters: SessionFilterParams = {}, allowDemo = true) {
   const userId = useAuthStore(s => s.user?.id)
   return useQuery({
-    queryKey: filters.trainer === 'me' ? [...classKeys.sessions(filters), userId] : classKeys.sessions(filters),
-    queryFn: () => classesApi.getSessions(filters),
+    queryKey: [...classKeys.sessions(filters), allowDemo, filters.trainer === 'me' ? userId : null],
+    queryFn: () => classesApi.getSessions(filters, allowDemo),
+    refetchInterval: allowDemo ? false : 5000,
   })
 }
 
 export function useCreateSession() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (payload: SessionFormValues) => classesApi.createAdminSession(payload),
+    mutationFn: (payload: SessionFormValues) => classesApi.createAdminSession(payload, false),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: classKeys.allSessions })
     },
@@ -56,7 +57,7 @@ export function useUpdateSession() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: SessionFormValues }) =>
-      classesApi.updateAdminSession(id, payload),
+      classesApi.updateAdminSession(id, payload, false),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: classKeys.allSessions })
     },
