@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymHub — Mockup Quản lý Huấn luyện viên & Tài khoản (Admin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafb;
+      --card: #ffffff;
+      --fg: #111827;
+      --muted: #f1f5f7;
+      --muted-fg: #64748b;
+      --primary: #006e79;
+      --primary-hover: #005861;
+      --primary-fg: #ffffff;
+      --accent: #def5f4;
+      --accent-fg: #00343d;
+      --border: #e5e9ee;
+      --input-border: #dbe1e8;
+      --destructive: #dc2626;
+      --destructive-bg: #fef2f2;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 16px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-xl: 0 20px 45px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Layout shell matching GymHub RoleLayout.tsx */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      height: 64px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #0b2430;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #007d87 0%, #00a896 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+    }
+
+    .sidebar-section-label {
+      padding: 18px 20px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-fg);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-badge-new {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-item.active .nav-badge-new {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 8px;
+    }
+
+    .sidebar-user {
+      margin: 12px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: rgba(0, 110, 121, 0.09);
+    }
+
+    .sidebar-user-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 110, 121, 0.18);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: var(--muted-fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-btn {
+      margin-top: 6px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--fg);
+      transition: background 0.15s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(0, 110, 121, 0.12);
+    }
+
+    /* Main content area */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 250, 251, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted-fg);
+    }
+
+    .mockup-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e6f4f5;
+      color: var(--primary);
+      border: 1px solid #bce3e6;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .topbar-link:hover {
+      text-decoration: underline;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .page-content {
+      flex: 1;
+      padding: 28px 32px 48px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--muted-fg);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--input-border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-outline:hover {
+      background: var(--muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-fg);
+    }
+
+    .btn-ghost:hover {
+      background: var(--muted);
+      color: var(--fg);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-danger-soft {
+      background: var(--destructive-bg);
+      color: var(--destructive);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .btn-success-soft {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .btn-success-soft:hover {
+      background: #d1fae5;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted-fg);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-hint {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted-fg);
+      pointer-events: none;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--input-border);
+      background: var(--card);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input {
+      height: 38px;
+    }
+
+    .search-box .input {
+      padding-left: 36px;
+    }
+
+    .select {
+      height: 38px;
+      width: auto;
+      min-width: 170px;
+      cursor: pointer;
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 110, 121, 0.14);
+    }
+
+    /* Pill filter tabs */
+    .filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--muted);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover {
+      color: var(--fg);
+    }
+
+    .pill-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Trainer Cards Grid (matching AdminPlansPage style) */
+    .section-heading {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .trainer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .trainer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .trainer-card:hover {
+      border-color: #b7d8dc;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trainer-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .trainer-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .trainer-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .trainer-slug {
+      font-size: 12px;
+      color: var(--muted-fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .specialty-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .trainer-bio {
+      font-size: 13.5px;
+      color: var(--muted-fg);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 40px;
+    }
+
+    .trainer-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .trainer-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trainer-meta-row svg {
+      width: 14px;
+      height: 14px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .trainer-card-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .session-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .session-count span {
+      color: var(--muted-fg);
+      font-weight: 400;
+    }
+
+    /* Accounts Table */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: #f8fafb;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafcfd;
+    }
+
+    .account-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .av-member { background: #e2e8f0; color: #334155; }
+    .av-trainer { background: var(--accent); color: var(--primary); }
+    .av-admin { background: var(--purple-bg); color: var(--purple); }
+
+    .account-name {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .account-email {
+      font-size: 12px;
+      color: var(--muted-fg);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge-member { background: #f1f5f9; color: #334155; }
+    .badge-trainer { background: var(--accent); color: var(--primary); }
+    .badge-admin { background: var(--purple-bg); color: var(--purple); }
+    .badge-active { background: var(--success-bg); color: var(--success); }
+    .badge-locked { background: var(--destructive-bg); color: var(--destructive); }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--muted-fg);
+      font-size: 14px;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-xl);
+      animation: modalIn 0.16s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--muted);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .modal-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted-fg);
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .info-callout {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #f0f9fa;
+      border: 1px solid #cde8eb;
+      font-size: 12.5px;
+      color: var(--accent-fg);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 380px;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      flex-shrink: 0;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Mobile responsive */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 35;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-overlay.open {
+        display: block;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .topbar {
+        padding: 0 16px;
+      }
+      .page-content {
+        padding: 20px 16px 40px;
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="#" class="brand-logo" onclick="return false;">
+          <span class="brand-mark">G</span>
+          <span>GymHub</span>
+        </a>
+      </div>
+
+      <div class="sidebar-section-label">Quản trị &amp; Lễ tân</div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item" onclick="showDemoNotice('Quét QR Check-in')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          <span>Quét QR Check-in</span>
+        </button>
+
+        <button class="nav-item" onclick="showDemoNotice('Xác nhận thanh toán')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <span>Xác nhận thanh toán</span>
+        </button>
+
+        <button class="nav-item" onclick="showDemoNotice('Danh mục gói tập')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+          <span>Danh mục gói tập</span>
+        </button>
+
+        <button class="nav-item" onclick="showDemoNotice('Quản lý lịch buổi lớp')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          <span>Quản lý lịch buổi lớp</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <!-- 2 MỤC MỚI ĐỀ XUẤT -->
+        <button class="nav-item active" id="nav-trainers" onclick="switchView('trainers')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Huấn luyện viên</span>
+          <span class="nav-badge-new">Mới</span>
+        </button>
+
+        <button class="nav-item" id="nav-accounts" onclick="switchView('accounts')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Quản lý tài khoản</span>
+          <span class="nav-badge-new">Mới</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-item" onclick="showDemoNotice('Báo cáo lấp đầy')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Báo cáo lấp đầy</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="sidebar-user-top">
+          <div class="avatar-circle">QT</div>
+          <div class="user-meta">
+            <div class="user-name">Quản Trị Viên</div>
+            <div class="user-email">admin@gymhub.vn</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="showToast('Đang ở chế độ xem trước Mockup.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Đăng xuất
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-col">
+      <header class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Mở menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="topbar-title">Quản trị &amp; Lễ tân</span>
+        <span class="mockup-pill">Mockup duyệt giao diện</span>
+        <div class="topbar-right">
+          <a href="#" class="topbar-link" onclick="showToast('Liên kết tới /lop-hoc (lịch công khai)'); return false;">Xem lịch công khai</a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- ==================== VIEW 1: HUẤN LUYỆN VIÊN ==================== -->
+        <section class="view-panel active" id="view-trainers">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Huấn luyện viên</h1>
+              <p class="page-subtitle">Quản lý hồ sơ chuyên môn và tài khoản giảng dạy được gán cho các buổi lớp.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-outline" onclick="switchView('accounts')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                Quản lý tài khoản
+              </button>
+              <button class="btn btn-primary" onclick="openAddTrainerModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                Thêm huấn luyện viên
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="trainerStats"></div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input class="input" id="trainerSearch" type="search" placeholder="Tìm theo tên, chuyên môn hoặc email..." oninput="renderTrainers()" />
+            </div>
+            <select class="select" id="trainerSpecialtyFilter" onchange="renderTrainers()">
+              <option value="">Tất cả chuyên môn</option>
+              <option value="Yoga & Pilates">Yoga &amp; Pilates</option>
+              <option value="HIIT & Giảm mỡ">HIIT &amp; Giảm mỡ</option>
+              <option value="Boxing & Cardio">Boxing &amp; Cardio</option>
+              <option value="Thể hình & Sức mạnh">Thể hình &amp; Sức mạnh</option>
+            </select>
+          </div>
+
+          <div class="section-heading">
+            <span>Đội ngũ đang hoạt động</span>
+            <span style="font-size:13px;font-weight:500;color:var(--muted-fg)" id="trainerCountLabel"></span>
+          </div>
+
+          <div class="trainer-grid" id="trainerGrid"></div>
+        </section>
+
+        <!-- ==================== VIEW 2: QUẢN LÝ TÀI KHOẢN ==================== -->
+        <section class="view-panel" id="view-accounts">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Quản lý tài khoản</h1>
+              <p class="page-subtitle">Phân quyền Hội viên / Huấn luyện viên / Quản trị viên, kiểm soát khóa đặt lịch và cấp lại mật khẩu.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openCreateAccountModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Tạo tài khoản mới
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="accountStats"></div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input class="input" id="accountSearch" type="search" placeholder="Tìm theo họ tên, email, số điện thoại..." oninput="renderAccounts()" />
+            </div>
+
+            <div class="filter-pills" id="roleFilterPills">
+              <button class="pill-btn active" data-role="" onclick="setRoleFilter('')">Tất cả</button>
+              <button class="pill-btn" data-role="Member" onclick="setRoleFilter('Member')">Hội viên</button>
+              <button class="pill-btn" data-role="Trainer" onclick="setRoleFilter('Trainer')">Huấn luyện viên</button>
+              <button class="pill-btn" data-role="Admin" onclick="setRoleFilter('Admin')">Quản trị viên</button>
+            </div>
+
+            <select class="select" id="lockFilter" onchange="renderAccounts()">
+              <option value="">Mọi trạng thái đặt lịch</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="locked">Đang bị khóa đặt lịch</option>
+            </select>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tài khoản</th>
+                    <th>Số điện thoại</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái đặt lịch</th>
+                    <th>Ngày tạo</th>
+                    <th style="text-align:right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="accountsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA HUẤN LUYỆN VIÊN ==================== -->
+  <div class="modal-backdrop" id="trainerModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trainerModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="trainerModalTitle">Thêm huấn luyện viên</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('trainerModal')">Đóng</button>
+      </div>
+
+      <div class="modal-tabs" id="trainerModeTabs">
+        <button type="button" class="modal-tab active" id="tabNewTrainer" onclick="setTrainerModalMode('new')">Tạo tài khoản HLV mới</button>
+        <button type="button" class="modal-tab" id="tabPromoteMember" onclick="setTrainerModalMode('promote')">Nâng cấp từ Hội viên</button>
+      </div>
+
+      <form id="trainerForm" class="form-stack" onsubmit="handleTrainerSubmit(event)">
+        <input type="hidden" id="editTrainerId" value="" />
+
+        <!-- Mode: Promote existing member -->
+        <div id="promoteMemberSection" style="display:none" class="form-stack">
+          <div class="info-callout">
+            Chọn một tài khoản Hội viên hiện có để chuyển vai trò sang <strong>Trainer</strong> và tạo hồ sơ giảng dạy tương ứng.
+          </div>
+          <div class="field">
+            <label for="promoteMemberSelect">Chọn tài khoản hội viên *</label>
+            <select id="promoteMemberSelect" class="input" onchange="onPromoteMemberChange()"></select>
+          </div>
+        </div>
+
+        <!-- Mode: New trainer account fields -->
+        <div id="newTrainerAccountFields" class="form-stack">
+          <div class="field">
+            <label for="trFullName">Họ và tên *</label>
+            <input id="trFullName" class="input" placeholder="VD: Nguyễn Minh Khôi" oninput="syncTrainerSlug()" />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="trEmail">Email đăng nhập *</label>
+              <input id="trEmail" type="email" class="input" placeholder="khoi.pt@gymhub.vn" />
+            </div>
+            <div class="field">
+              <label for="trPhone">Số điện thoại</label>
+              <input id="trPhone" class="input" placeholder="0909 123 456" />
+            </div>
+          </div>
+          <div class="field" id="trPasswordField">
+            <label for="trPassword">Mật khẩu khởi tạo *</label>
+            <div class="input-with-btn">
+              <input id="trPassword" class="input" value="GymHub@2026" />
+              <button type="button" class="btn btn-outline" onclick="generatePassword('trPassword')">Tạo ngẫu nhiên</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Trainer profile fields -->
+        <div class="form-row-2">
+          <div class="field">
+            <label for="trSpecialty">Chuyên môn *</label>
+            <input id="trSpecialty" class="input" list="specialtySuggestions" placeholder="VD: Yoga & Pilates" required />
+            <datalist id="specialtySuggestions">
+              <option value="Yoga & Pilates"></option>
+              <option value="HIIT & Giảm mỡ"></option>
+              <option value="Boxing & Cardio"></option>
+              <option value="Thể hình & Sức mạnh"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="trSlug">Đường dẫn hồ sơ (slug) *</label>
+            <input id="trSlug" class="input" placeholder="nguyen-minh-khoi" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="trBio">Giới thiệu &amp; chứng chỉ</label>
+          <textarea id="trBio" class="textarea" placeholder="VD: 6 năm kinh nghiệm huấn luyện Yoga phục hồi, chứng chỉ RYT-200..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('trainerModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="trainerSubmitBtn">Lưu huấn luyện viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TẠO / SỬA TÀI KHOẢN ==================== -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="accountModalTitle">Tạo tài khoản mới</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('accountModal')">Đóng</button>
+      </div>
+
+      <form id="accountForm" class="form-stack" onsubmit="handleAccountSubmit(event)">
+        <input type="hidden" id="editAccountId" value="" />
+
+        <div class="field">
+          <label for="accFullName">Họ và tên *</label>
+          <input id="accFullName" class="input" placeholder="VD: Lê Hoàng Nam" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="accEmail">Email *</label>
+            <input id="accEmail" type="email" class="input" placeholder="nam.le@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="accPhone">Số điện thoại</label>
+            <input id="accPhone" class="input" placeholder="0912 345 678" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="accRole">Vai trò hệ thống *</label>
+            <select id="accRole" class="input" onchange="toggleAccountTrainerExtra()">
+              <option value="Member">Hội viên (Member)</option>
+              <option value="Trainer">Huấn luyện viên (Trainer)</option>
+              <option value="Admin">Quản trị viên (Admin)</option>
+            </select>
+          </div>
+          <div class="field" id="accPasswordField">
+            <label for="accPassword">Mật khẩu tạm *</label>
+            <input id="accPassword" class="input" value="GymHub@2026" />
+          </div>
+        </div>
+
+        <div id="accTrainerExtra" class="form-stack" style="display:none; padding:12px; background:var(--bg); border-radius:var(--radius-md); border:1px solid var(--border);">
+          <div style="font-size:12.5px;font-weight:700;color:var(--primary)">Thông tin hồ sơ Huấn luyện viên (tự động đồng bộ)</div>
+          <div class="field">
+            <label for="accSpecialty">Chuyên môn *</label>
+            <input id="accSpecialty" class="input" list="specialtySuggestions" placeholder="VD: HIIT & Giảm mỡ" />
+          </div>
+          <div class="field">
+            <label for="accBio">Giới thiệu ngắn</label>
+            <input id="accBio" class="input" placeholder="Kinh nghiệm giảng dạy, chứng chỉ..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('accountModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="accountSubmitBtn">Tạo tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ĐẶT LẠI MẬT KHẨU ==================== -->
+  <div class="modal-backdrop" id="resetPwdModal">
+    <div class="modal" style="max-width:420px" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title">Đặt lại mật khẩu</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('resetPwdModal')">Đóng</button>
+      </div>
+      <form class="form-stack" onsubmit="handleResetPassword(event)">
+        <input type="hidden" id="resetAccountId" />
+        <p style="font-size:13.5px;color:var(--muted-fg)">
+          Cấp mật khẩu mới cho tài khoản <strong id="resetAccountLabel" style="color:var(--fg)"></strong>.
+        </p>
+        <div class="field">
+          <label for="newResetPassword">Mật khẩu mới *</label>
+          <div class="input-with-btn">
+            <input id="newResetPassword" class="input" required />
+            <button type="button" class="btn btn-outline" onclick="generatePassword('newResetPassword')">Tạo mới</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('resetPwdModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Xác nhận đặt lại</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // ==================== MOCK DATA (SÁT ENTITY MEMBER & TRAINER CỦA GYMHUB) ====================
+    let accounts = [
+      {
+        id: 'acc-1',
+        fullName: 'Quản Trị Viên',
+        email: 'admin@gymhub.vn',
+        phone: '0901 000 001',
+        role: 'Admin',
+        bookingLockedUntil: null,
+        createdAt: '2026-09-01',
+        isSelf: true,
+      },
+      {
+        id: 'acc-2',
+        fullName: 'Trần Minh Khôi',
+        email: 'khoi.tran@gymhub.vn',
+        phone: '0908 456 112',
+        role: 'Trainer',
+        bookingLockedUntil: null,
+        createdAt: '2026-09-12',
+      },
+      {
+        id: 'acc-3',
+        fullName: 'Lê Thảo Vy',
+        email: 'vy.le@gymhub.vn',
+        phone: '0913 789 220',
+        role: 'Trainer',
+        bookingLockedUntil: null,
+        createdAt: '2026-09-18',
+      },
+      {
+        id: 'acc-4',
+        fullName: 'Phạm Quốc Bảo',
+        email: 'bao.pham@gymhub.vn',
+        phone: '0932 611 890',
+        role: 'Trainer',
+        bookingLockedUntil: null,
+        createdAt: '2026-10-05',
+      },
+      {
+        id: 'acc-5',
+        fullName: 'Nguyễn Minh Anh',
+        email: 'minhanh.nguyen@gmail.com',
+        phone: '0987 123 456',
+        role: 'Member',
+        bookingLockedUntil: null,
+        createdAt: '2026-11-02',
+      },
+      {
+        id: 'acc-6',
+        fullName: 'Đỗ Hoàng Long',
+        email: 'hoanglong.do@gmail.com',
+        phone: '0976 543 210',
+        role: 'Member',
+        bookingLockedUntil: '2027-01-06',
+        createdAt: '2026-11-15',
+      },
+      {
+        id: 'acc-7',
+        fullName: 'Võ Thị Thu Hà',
+        email: 'thuha.vo@gmail.com',
+        phone: '0944 888 312',
+        role: 'Member',
+        bookingLockedUntil: null,
+        createdAt: '2026-12-03',
+      },
+    ];
+
+    let trainers = [
+      {
+        id: 'tr-1',
+        memberId: 'acc-2',
+        fullName: 'Trần Minh Khôi',
+        slug: 'tran-minh-khoi',
+        specialty: 'HIIT & Giảm mỡ',
+        bio: 'Chuyên gia tập luyện cường độ cao HIIT và đốt mỡ toàn thân, hơn 6 năm kinh nghiệm dẫn lớp nhóm.',
+        weeklySessions: 8,
+      },
+      {
+        id: 'tr-2',
+        memberId: 'acc-3',
+        fullName: 'Lê Thảo Vy',
+        slug: 'le-thao-vy',
+        specialty: 'Yoga & Pilates',
+        bio: 'Chứng chỉ quốc tế RYT-200, chuyên Yoga trị liệu cột sống, cải thiện độ dẻo dai và thở sâu.',
+        weeklySessions: 10,
+      },
+      {
+        id: 'tr-3',
+        memberId: 'acc-4',
+        fullName: 'Phạm Quốc Bảo',
+        slug: 'pham-quoc-bao',
+        specialty: 'Boxing & Cardio',
+        bio: 'Cựu VĐV Boxing bán chuyên, hướng dẫn kỹ thuật đấm bốc kết hợp cardio tăng sức bền tim mạch.',
+        weeklySessions: 6,
+      },
+    ];
+
+    let activeRoleFilter = '';
+    let trainerModalMode = 'new';
+
+    // ==================== HELPERS ====================
+    function normalizeText(str) {
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('đ', 'd').trim();
+    }
+
+    function toSlug(str) {
+      return normalizeText(str).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function getInitials(name) {
+      return (name || 'U').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
+    }
+
+    function formatDateVi(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function showToast(message) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span class="toast-dot"></span><span>${message}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function showDemoNotice(label) {
+      showToast(`"${label}" đã có sẵn trong GymHub. Mockup này tập trung duyệt 2 mục mới: Huấn luyện viên & Quản lý tài khoản.`);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('mobileOverlay').classList.toggle('open', open);
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById(`nav-${view}`).classList.add('active');
+      toggleSidebar(false);
+      if (view === 'trainers') renderTrainers();
+      if (view === 'accounts') renderAccounts();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function generatePassword(inputId) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$';
+      let pwd = 'Gh';
+      for (let i = 0; i < 8; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById(inputId).value = pwd;
+    }
+
+    // ==================== RENDER TRAINERS ====================
+    function renderTrainers() {
+      const query = normalizeText(document.getElementById('trainerSearch').value);
+      const specFilter = document.getElementById('trainerSpecialtyFilter').value;
+
+      const totalSessions = trainers.reduce((sum, t) => sum + t.weeklySessions, 0);
+      const specialtiesCount = new Set(trainers.map(t => t.specialty)).size;
+
+      document.getElementById('trainerStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Tổng huấn luyện viên</div>
+          <div class="stat-value">${trainers.length}</div>
+          <div class="stat-hint">Đang có tài khoản Trainer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Buổi lớp phụ trách / tuần</div>
+          <div class="stat-value">${totalSessions}</div>
+          <div class="stat-hint">Đồng bộ với lịch buổi lớp</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nhóm chuyên môn</div>
+          <div class="stat-value">${specialtiesCount}</div>
+          <div class="stat-hint">Đa dạng bộ môn nhóm</div>
+        </div>
+      `;
+
+      const filtered = trainers.filter(t => {
+        const acc = accounts.find(a => a.id === t.memberId);
+        const hay = normalizeText(`${t.fullName} ${t.specialty} ${t.slug} ${acc?.email || ''}`);
+        const matchQuery = !query || hay.includes(query);
+        const matchSpec = !specFilter || t.specialty === specFilter;
+        return matchQuery && matchSpec;
+      });
+
+      document.getElementById('trainerCountLabel').textContent = `Hiển thị ${filtered.length} / ${trainers.length} huấn luyện viên`;
+
+      const grid = document.getElementById('trainerGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="table-card empty-state" style="grid-column:1/-1">Không tìm thấy huấn luyện viên phù hợp.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const acc = accounts.find(a => a.id === t.memberId);
+        return `
+          <article class="trainer-card">
+            <div class="trainer-card-head">
+              <div class="trainer-avatar">${getInitials(t.fullName)}</div>
+              <div style="min-width:0;flex:1">
+                <div class="trainer-name">${t.fullName}</div>
+                <div class="trainer-slug">@${t.slug}</div>
+              </div>
+            </div>
+
+            <span class="specialty-tag">${t.specialty || 'Chưa cập nhật chuyên môn'}</span>
+
+            <p class="trainer-bio">${t.bio || 'Chưa có mô tả giới thiệu.'}</p>
+
+            <div class="trainer-meta-list">
+              <div class="trainer-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>${acc ? acc.email : 'Chưa liên kết email'}</span>
+              </div>
+              <div class="trainer-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>${acc?.phone || 'Chưa có SĐT'}</span>
+              </div>
+            </div>
+
+            <div class="trainer-card-foot">
+              <div class="session-count">${t.weeklySessions} <span>buổi/tuần</span></div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-outline btn-sm" onclick="openEditTrainerModal('${t.id}')">Sửa hồ sơ</button>
+                <button class="btn btn-ghost btn-sm" onclick="jumpToAccount('${acc?.email || ''}')">Tài khoản</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function jumpToAccount(email) {
+      document.getElementById('accountSearch').value = email;
+      setRoleFilter('');
+      switchView('accounts');
+    }
+
+    // ==================== ADD / EDIT TRAINER MODAL ====================
+    function openAddTrainerModal() {
+      document.getElementById('editTrainerId').value = '';
+      document.getElementById('trainerModalTitle').textContent = 'Thêm huấn luyện viên';
+      document.getElementById('trainerSubmitBtn').textContent = 'Thêm huấn luyện viên';
+      document.getElementById('trainerModeTabs').style.display = 'grid';
+      document.getElementById('trainerForm').reset();
+      document.getElementById('trPassword').value = 'GymHub@2026';
+      populatePromoteMembers();
+      setTrainerModalMode('new');
+      openModal('trainerModal');
+    }
+
+    function openEditTrainerModal(trainerId) {
+      const tr = trainers.find(t => t.id === trainerId);
+      if (!tr) return;
+      const acc = accounts.find(a => a.id === tr.memberId);
+
+      document.getElementById('editTrainerId').value = tr.id;
+      document.getElementById('trainerModalTitle').textContent = 'Chỉnh sửa hồ sơ huấn luyện viên';
+      document.getElementById('trainerSubmitBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('trainerModeTabs').style.display = 'none';
+      document.getElementById('promoteMemberSection').style.display = 'none';
+      document.getElementById('newTrainerAccountFields').style.display = 'flex';
+      document.getElementById('trPasswordField').style.display = 'none';
+
+      document.getElementById('trFullName').value = tr.fullName;
+      document.getElementById('trEmail').value = acc?.email || '';
+      document.getElementById('trEmail').disabled = true;
+      document.getElementById('trPhone').value = acc?.phone || '';
+      document.getElementById('trSpecialty').value = tr.specialty || '';
+      document.getElementById('trSlug').value = tr.slug || '';
+      document.getElementById('trBio').value = tr.bio || '';
+
+      openModal('trainerModal');
+    }
+
+    function populatePromoteMembers() {
+      const select = document.getElementById('promoteMemberSelect');
+      const membersOnly = accounts.filter(a => a.role === 'Member');
+      if (!membersOnly.length) {
+        select.innerHTML = `<option value="">Không có tài khoản Hội viên nào khả dụng</option>`;
+        return;
+      }
+      select.innerHTML = membersOnly.map(m => `<option value="${m.id}">${m.fullName} (${m.email})</option>`).join('');
+    }
+
+    function setTrainerModalMode(mode) {
+      trainerModalMode = mode;
+      document.getElementById('tabNewTrainer').classList.toggle('active', mode === 'new');
+      document.getElementById('tabPromoteMember').classList.toggle('active', mode === 'promote');
+      document.getElementById('promoteMemberSection').style.display = mode === 'promote' ? 'flex' : 'none';
+      document.getElementById('newTrainerAccountFields').style.display = mode === 'new' ? 'flex' : 'none';
+      document.getElementById('trPasswordField').style.display = mode === 'new' ? 'flex' : 'none';
+      document.getElementById('trEmail').disabled = false;
+
+      if (mode === 'promote') {
+        onPromoteMemberChange();
+      }
+    }
+
+    function onPromoteMemberChange() {
+      const memberId = document.getElementById('promoteMemberSelect').value;
+      const member = accounts.find(a => a.id === memberId);
+      if (member) {
+        document.getElementById('trSlug').value = toSlug(member.fullName);
+      }
+    }
+
+    function syncTrainerSlug() {
+      if (document.getElementById('editTrainerId').value) return;
+      document.getElementById('trSlug').value = toSlug(document.getElementById('trFullName').value);
+    }
+
+    function handleTrainerSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editTrainerId').value;
+      const specialty = document.getElementById('trSpecialty').value.trim();
+      const slug = document.getElementById('trSlug').value.trim();
+      const bio = document.getElementById('trBio').value.trim();
+
+      if (editId) {
+        const tr = trainers.find(t => t.id === editId);
+        const acc = accounts.find(a => a.id === tr.memberId);
+        const fullName = document.getElementById('trFullName').value.trim();
+        const phone = document.getElementById('trPhone').value.trim();
+        tr.fullName = fullName;
+        tr.specialty = specialty;
+        tr.slug = slug;
+        tr.bio = bio;
+        if (acc) {
+          acc.fullName = fullName;
+          acc.phone = phone;
+        }
+        closeModal('trainerModal');
+        renderTrainers();
+        showToast(`Đã cập nhật hồ sơ HLV "${fullName}".`);
+        return;
+      }
+
+      if (trainerModalMode === 'promote') {
+        const memberId = document.getElementById('promoteMemberSelect').value;
+        const member = accounts.find(a => a.id === memberId);
+        if (!member) {
+          showToast('Không có tài khoản Hội viên nào để nâng cấp.');
+          return;
+        }
+        member.role = 'Trainer';
+        trainers.unshift({
+          id: 'tr-' + Date.now(),
+          memberId: member.id,
+          fullName: member.fullName,
+          slug: slug || toSlug(member.fullName),
+          specialty,
+          bio,
+          weeklySessions: 0,
+        });
+        closeModal('trainerModal');
+        renderTrainers();
+        showToast(`Đã nâng cấp "${member.fullName}" thành Huấn luyện viên.`);
+        return;
+      }
+
+      // Create brand new Trainer account + profile
+      const fullName = document.getElementById('trFullName').value.trim();
+      const email = document.getElementById('trEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('trPhone').value.trim();
+      if (!fullName || !email) {
+        showToast('Vui lòng nhập đầy đủ Họ tên và Email.');
+        return;
+      }
+      if (accounts.some(a => a.email.toLowerCase() === email)) {
+        showToast('Email này đã tồn tại trong hệ thống.');
+        return;
+      }
+
+      const newAccId = 'acc-' + Date.now();
+      accounts.unshift({
+        id: newAccId,
+        fullName,
+        email,
+        phone,
+        role: 'Trainer',
+        bookingLockedUntil: null,
+        createdAt: '2026-12-30',
+      });
+      trainers.unshift({
+        id: 'tr-' + Date.now(),
+        memberId: newAccId,
+        fullName,
+        slug: slug || toSlug(fullName),
+        specialty,
+        bio,
+        weeklySessions: 0,
+      });
+
+      closeModal('trainerModal');
+      renderTrainers();
+      showToast(`Đã tạo tài khoản & hồ sơ HLV "${fullName}".`);
+    }
+
+    // ==================== RENDER ACCOUNTS ====================
+    function setRoleFilter(role) {
+      activeRoleFilter = role;
+      document.querySelectorAll('#roleFilterPills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      const query = normalizeText(document.getElementById('accountSearch').value);
+      const lockFilter = document.getElementById('lockFilter').value;
+
+      const countMember = accounts.filter(a => a.role === 'Member').length;
+      const countTrainer = accounts.filter(a => a.role === 'Trainer').length;
+      const countAdmin = accounts.filter(a => a.role === 'Admin').length;
+      const countLocked = accounts.filter(a => !!a.bookingLockedUntil).length;
+
+      document.getElementById('accountStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Tổng tài khoản</div>
+          <div class="stat-value">${accounts.length}</div>
+          <div class="stat-hint">${countAdmin} Quản trị viên</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hội viên (Member)</div>
+          <div class="stat-value">${countMember}</div>
+          <div class="stat-hint">Đặt lớp &amp; check-in QR</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Huấn luyện viên (Trainer)</div>
+          <div class="stat-value">${countTrainer}</div>
+          <div class="stat-hint">Đồng bộ mục Huấn luyện viên</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Đang khóa đặt lịch</div>
+          <div class="stat-value" style="color:${countLocked ? 'var(--destructive)' : 'var(--fg)'}">${countLocked}</div>
+          <div class="stat-hint">Theo chính sách No-Show</div>
+        </div>
+      `;
+
+      const filtered = accounts.filter(a => {
+        const hay = normalizeText(`${a.fullName} ${a.email} ${a.phone || ''}`);
+        const matchQuery = !query || hay.includes(query);
+        const matchRole = !activeRoleFilter || a.role === activeRoleFilter;
+        const isLocked = !!a.bookingLockedUntil;
+        const matchLock = !lockFilter || (lockFilter === 'locked' ? isLocked : !isLocked);
+        return matchQuery && matchRole && matchLock;
+      });
+
+      const tbody = document.getElementById('accountsTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không tìm thấy tài khoản nào khớp với bộ lọc.</td></tr>`;
+        return;
+      }
+
+      const roleLabel = { Member: 'Hội viên', Trainer: 'Huấn luyện viên', Admin: 'Quản trị viên' };
+      const roleClass = { Member: 'badge-member', Trainer: 'badge-trainer', Admin: 'badge-admin' };
+      const avClass = { Member: 'av-member', Trainer: 'av-trainer', Admin: 'av-admin' };
+
+      tbody.innerHTML = filtered.map(a => {
+        const isLocked = !!a.bookingLockedUntil;
+        return `
+          <tr>
+            <td>
+              <div class="account-cell">
+                <div class="account-avatar ${avClass[a.role]}">${getInitials(a.fullName)}</div>
+                <div>
+                  <div class="account-name">
+                    ${a.fullName}
+                    ${a.isSelf ? '<span style="font-size:11px;font-weight:600;color:var(--primary);margin-left:4px">(Bạn)</span>' : ''}
+                  </div>
+                  <div class="account-email">${a.email}</div>
+                </div>
+              </div>
+            </td>
+            <td>${a.phone || '<span style="color:var(--muted-fg)">—</span>'}</td>
+            <td>
+              <span class="badge ${roleClass[a.role]}">${roleLabel[a.role]}</span>
+            </td>
+            <td>
+              ${isLocked
+                ? `<span class="badge badge-locked"><span class="badge-dot"></span>Khóa đến ${formatDateVi(a.bookingLockedUntil)}</span>`
+                : `<span class="badge badge-active"><span class="badge-dot"></span>Hoạt động</span>`
+              }
+            </td>
+            <td style="color:var(--muted-fg)">${formatDateVi(a.createdAt)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditAccountModal('${a.id}')" ${a.isSelf ? 'disabled title="Không sửa vai trò tài khoản đang đăng nhập"' : ''}>
+                  Sửa / Quyền
+                </button>
+                <button class="btn btn-sm ${isLocked ? 'btn-success-soft' : 'btn-danger-soft'}" onclick="toggleBookingLock('${a.id}')" ${a.isSelf ? 'disabled' : ''}>
+                  ${isLocked ? 'Mở khóa' : 'Khóa 7 ngày'}
+                </button>
+                <button class="btn btn-ghost btn-sm" onclick="openResetPwdModal('${a.id}')">
+                  Đặt lại MK
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== CREATE / EDIT ACCOUNT MODAL ====================
+    function openCreateAccountModal() {
+      document.getElementById('editAccountId').value = '';
+      document.getElementById('accountModalTitle').textContent = 'Tạo tài khoản mới';
+      document.getElementById('accountSubmitBtn').textContent = 'Tạo tài khoản';
+      document.getElementById('accountForm').reset();
+      document.getElementById('accEmail').disabled = false;
+      document.getElementById('accPasswordField').style.display = 'flex';
+      document.getElementById('accPassword').value = 'GymHub@2026';
+      toggleAccountTrainerExtra();
+      openModal('accountModal');
+    }
+
+    function openEditAccountModal(accountId) {
+      const acc = accounts.find(a => a.id === accountId);
+      if (!acc) return;
+      const tr = trainers.find(t => t.memberId === acc.id);
+
+      document.getElementById('editAccountId').value = acc.id;
+      document.getElementById('accountModalTitle').textContent = 'Cập nhật tài khoản & Phân quyền';
+      document.getElementById('accountSubmitBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('accFullName').value = acc.fullName;
+      document.getElementById('accEmail').value = acc.email;
+      document.getElementById('accEmail').disabled = true;
+      document.getElementById('accPhone').value = acc.phone || '';
+      document.getElementById('accRole').value = acc.role;
+      document.getElementById('accPasswordField').style.display = 'none';
+      document.getElementById('accSpecialty').value = tr?.specialty || '';
+      document.getElementById('accBio').value = tr?.bio || '';
+      toggleAccountTrainerExtra();
+      openModal('accountModal');
+    }
+
+    function toggleAccountTrainerExtra() {
+      const isTrainer = document.getElementById('accRole').value === 'Trainer';
+      document.getElementById('accTrainerExtra').style.display = isTrainer ? 'flex' : 'none';
+    }
+
+    function handleAccountSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editAccountId').value;
+      const fullName = document.getElementById('accFullName').value.trim();
+      const email = document.getElementById('accEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('accPhone').value.trim();
+      const role = document.getElementById('accRole').value;
+      const specialty = document.getElementById('accSpecialty').value.trim() || 'Đa năng';
+      const bio = document.getElementById('accBio').value.trim();
+
+      if (editId) {
+        const acc = accounts.find(a => a.id === editId);
+        acc.fullName = fullName;
+        acc.phone = phone;
+        acc.role = role;
+
+        const existingTr = trainers.find(t => t.memberId === acc.id);
+        if (role === 'Trainer') {
+          if (existingTr) {
+            existingTr.fullName = fullName;
+            existingTr.specialty = specialty;
+            existingTr.bio = bio;
+          } else {
+            trainers.unshift({
+              id: 'tr-' + Date.now(),
+              memberId: acc.id,
+              fullName,
+              slug: toSlug(fullName),
+              specialty,
+              bio,
+              weeklySessions: 0,
+            });
+          }
+        } else if (existingTr) {
+          trainers = trainers.filter(t => t.memberId !== acc.id);
+        }
+
+        closeModal('accountModal');
+        renderAccounts();
+        showToast(`Đã cập nhật tài khoản "${fullName}" (${role}).`);
+        return;
+      }
+
+      if (accounts.some(a => a.email.toLowerCase() === email)) {
+        showToast('Email này đã tồn tại trong hệ thống.');
+        return;
+      }
+
+      const newId = 'acc-' + Date.now();
+      accounts.unshift({
+        id: newId,
+        fullName,
+        email,
+        phone,
+        role,
+        bookingLockedUntil: null,
+        createdAt: '2026-12-30',
+      });
+
+      if (role === 'Trainer') {
+        trainers.unshift({
+          id: 'tr-' + Date.now(),
+          memberId: newId,
+          fullName,
+          slug: toSlug(fullName),
+          specialty,
+          bio,
+          weeklySessions: 0,
+        });
+      }
+
+      closeModal('accountModal');
+      renderAccounts();
+      showToast(`Đã tạo tài khoản "${fullName}" với vai trò ${role}.`);
+    }
+
+    function toggleBookingLock(accountId) {
+      const acc = accounts.find(a => a.id === accountId);
+      if (!acc || acc.isSelf) return;
+      if (acc.bookingLockedUntil) {
+        acc.bookingLockedUntil = null;
+        showToast(`Đã mở khóa đặt lịch cho "${acc.fullName}".`);
+      } else {
+        acc.bookingLockedUntil = '2027-01-06';
+        showToast(`Đã khóa đặt lịch 7 ngày cho "${acc.fullName}" (đến 06/01/2027).`);
+      }
+      renderAccounts();
+    }
+
+    function openResetPwdModal(accountId) {
+      const acc = accounts.find(a => a.id === accountId);
+      if (!acc) return;
+      document.getElementById('resetAccountId').value = acc.id;
+      document.getElementById('resetAccountLabel').textContent = `${acc.fullName} (${acc.email})`;
+      generatePassword('newResetPassword');
+      openModal('resetPwdModal');
+    }
+
+    function handleResetPassword(e) {
+      e.preventDefault();
+      const acc = accounts.find(a => a.id === document.getElementById('resetAccountId').value);
+      closeModal('resetPwdModal');
+      showToast(`Đã đặt lại mật khẩu tạm cho "${acc.fullName}".`);
+    }
+
+    // Close modal when clicking backdrop
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Initial render
+    renderTrainers();
+    renderAccounts();
+  </script>
+</body>
+</html>
